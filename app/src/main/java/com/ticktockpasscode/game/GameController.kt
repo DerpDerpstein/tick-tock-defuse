@@ -1,6 +1,7 @@
 package com.ticktockpasscode.game
 
 import android.content.Context
+import android.net.wifi.WifiManager
 import com.ticktockpasscode.audio.SoundEngine
 import com.ticktockpasscode.model.Engineer
 import com.ticktockpasscode.model.FuzzyMatcher
@@ -27,13 +28,14 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 
-class GameController(context: Context) : GameServerListener {
+class GameController(private val appContext: Context) : GameServerListener {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val phraseBank = PhraseBank.loadFromAssets(context)
+    private val phraseBank = PhraseBank.loadFromAssets(appContext)
     private val soundEngine = SoundEngine()
-    private val httpServer = GameServer(context, port = 8080, useHttps = false, listener = this)
-    private val httpsServer = GameServer(context, port = 8443, useHttps = true, listener = this)
+    private val httpServer = GameServer(appContext, port = 8080, useHttps = false, listener = this)
+    private val httpsServer = GameServer(appContext, port = 8443, useHttps = true, listener = this)
+    private var wifiLock: WifiManager.WifiLock? = null
 
     private val _state = MutableStateFlow(GameState())
     val state: StateFlow<GameState> = _state.asStateFlow()
@@ -58,6 +60,16 @@ class GameController(context: Context) : GameServerListener {
     }
 
     fun start() {
+        // Keep Chromecast Wi-Fi radio out of power-save mode so inbound phone connections never abort
+        try {
+            val wm = appContext.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            wifiLock = wm?.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "TickTockDefuse:LanServer")?.apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } catch (_: Throwable) {
+        }
+
         val ip = NetworkUtils.getLocalIpv4Address()
         val url = "http://$ip:8080"
         synchronized(lock) {
@@ -78,6 +90,10 @@ class GameController(context: Context) : GameServerListener {
         buzzJob?.cancel()
         transitionJob?.cancel()
         soundEngine.release()
+        try {
+            wifiLock?.let { if (it.isHeld) it.release() }
+        } catch (_: Throwable) {
+        }
         try {
             httpServer.stopServer()
         } catch (_: Throwable) {

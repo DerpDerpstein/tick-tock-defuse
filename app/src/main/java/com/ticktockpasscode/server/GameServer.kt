@@ -37,22 +37,24 @@ class GameServer(
 
     override fun serveHttp(session: IHTTPSession): Response {
         val uri = session.uri ?: "/"
-        return when {
-            uri == "/" || uri == "/index.html" -> {
-                newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", controllerHtml).apply {
-                    addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
-                    addHeader("Pragma", "no-cache")
-                }
+        val response = when {
+            uri == "/favicon.ico" -> {
+                newFixedLengthResponse(Response.Status.NO_CONTENT, "image/x-icon", "")
             }
             uri == "/health" -> {
                 newFixedLengthResponse(Response.Status.OK, "application/json", """{"status":"ok"}""")
             }
             else -> {
                 newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", controllerHtml).apply {
-                    addHeader("Cache-Control", "no-store")
+                    addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
+                    addHeader("Pragma", "no-cache")
                 }
             }
         }
+        // Close plain HTTP responses cleanly so NanoWSD's timeout=0 doesn't stall Chrome keep-alive sockets
+        response.setKeepAlive(false)
+        response.addHeader("Connection", "close")
+        return response
     }
 
     override fun openWebSocket(handshake: IHTTPSession): WebSocket {
@@ -69,6 +71,12 @@ class GameServer(
             val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
             kmf.init(keyStore, "ticktock".toCharArray())
             makeSecure(NanoHTTPD.makeSSLSocketFactory(keyStore, kmf), null)
+        } else {
+            setServerSocketFactory {
+                java.net.ServerSocket().apply {
+                    reuseAddress = true
+                }
+            }
         }
         // Timeout = 0 keeps WebSocket connections alive without 5-second read timeouts
         start(0, false)

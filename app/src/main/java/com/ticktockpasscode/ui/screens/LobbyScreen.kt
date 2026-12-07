@@ -66,7 +66,7 @@ fun LobbyScreen(
         ) {
             Column {
                 Text(
-                    text = "TICK TOCK PASSCODE",
+                    text = "TICK TOCK DEFUSE",
                     color = TacticalColors.LcdCyan,
                     fontSize = 32.sp,
                     fontWeight = FontWeight.Black,

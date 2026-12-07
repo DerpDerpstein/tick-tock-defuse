@@ -1,4 +1,4 @@
-# Tick Tock Passcode
+# Tick Tock Defuse
 
 High-tension Android TV local multiplayer bomb-defusal party game built in Kotlin & Jetpack Compose for TV (targeting Android 12+ / Chromecast with Google TV).
 
