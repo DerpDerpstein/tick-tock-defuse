@@ -84,7 +84,9 @@ class GameController(private val appContext: Context) : GameServerListener {
             httpsServer.startServer()
         } catch (_: Throwable) {
         }
-        soundEngine.playLobbyMusic()
+        scope.launch {
+            soundEngine.playLobbyMusic()
+        }
     }
 
     fun stop() {

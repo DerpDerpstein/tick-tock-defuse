@@ -4,6 +4,7 @@ import android.content.Context
 import fi.iki.elonen.NanoHTTPD
 import fi.iki.elonen.NanoWSD
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.security.KeyStore
 import java.util.UUID
@@ -29,11 +30,13 @@ class GameServer(
     private val listener: GameServerListener
 ) : NanoWSD(port) {
 
-    private val controllerHtml: String =
-        context.assets.open("web/index.html").bufferedReader().use { it.readText() }
+    private val controllerHtmlBytes: ByteArray =
+        context.assets.open("web/index.html").use { it.readBytes() }
 
     private val sockets = ConcurrentHashMap<String, ClientSocket>()
     private val sendExecutor = Executors.newSingleThreadExecutor()
+
+    override fun useGzipWhenAccepted(r: Response?): Boolean = false
 
     override fun serveHttp(session: IHTTPSession): Response {
         val uri = session.uri ?: "/"
@@ -45,15 +48,21 @@ class GameServer(
                 newFixedLengthResponse(Response.Status.OK, "application/json", """{"status":"ok"}""")
             }
             else -> {
-                newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", controllerHtml).apply {
+                newFixedLengthResponse(
+                    Response.Status.OK,
+                    "text/html; charset=utf-8",
+                    ByteArrayInputStream(controllerHtmlBytes),
+                    controllerHtmlBytes.size.toLong()
+                ).apply {
                     addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
                     addHeader("Pragma", "no-cache")
                 }
             }
         }
-        // Close plain HTTP responses cleanly so NanoWSD's timeout=0 doesn't stall Chrome keep-alive sockets
+        // Serve exact fixed-length uncompressed bytes and close cleanly (avoids NanoHTTPD 2.3.1 GZIP/keep-alive aborts in Chrome)
+        response.setGzipEncoding(false)
+        response.setChunkedTransfer(false)
         response.setKeepAlive(false)
-        response.addHeader("Connection", "close")
         return response
     }
 
@@ -78,8 +87,23 @@ class GameServer(
                 }
             }
         }
-        // Timeout = 0 keeps WebSocket connections alive without 5-second read timeouts
-        start(0, false)
+        // Timeout = 0 keeps WebSocket connections alive without 5-second read timeouts.
+        // Retry briefly in case the OS is still releasing the port after an app update/restart.
+        var lastError: Throwable? = null
+        for (attempt in 1..4) {
+            try {
+                start(0, false)
+                return
+            } catch (t: Throwable) {
+                lastError = t
+                try {
+                    Thread.sleep(250L)
+                } catch (_: InterruptedException) {
+                    break
+                }
+            }
+        }
+        lastError?.let { throw it }
     }
 
     fun stopServer() {
