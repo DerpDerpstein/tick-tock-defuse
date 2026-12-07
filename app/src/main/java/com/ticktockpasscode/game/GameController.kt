@@ -625,7 +625,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         actingPlayer: PlayerState?,
         submittedGuess: String?
     ) {
-        val penalty = if (actingPlayer != null) -1000 else 0
+        val penalty = if (actingPlayer != null) -600 else 0
         val phrase: String
 
         synchronized(lock) {

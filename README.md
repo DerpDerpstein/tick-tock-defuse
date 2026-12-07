@@ -15,7 +15,7 @@ High-tension Android TV local multiplayer bomb-defusal party game built in Kotli
 - **396 Family-Friendly Phrases**: 1 random unique letter revealed every 5 seconds; never reveals 100% (auto-detonates 5s after the second-to-last unique letter).
 - **Final 10-Second Phone Alert**: Broadcasts `FINAL_COUNTDOWN` when `<= 2` unique letters (`<= 10s`) remain, triggering accelerating Web Audio ticks + `navigator.vibrate(40)` on all phones.
 - **Dead-Quiet 6-Second Buzz-In Window**: Freezes the bomb timer, locks out other phones, flashes the engineer's portrait/name/color, immediately mutes all TV & phone audio, and runs Web Speech API with automatic fallback to an autofocused text / OS-keyboard-mic input on plain HTTP.
-- **Fuzzy Scoring & Match Flow**: Normalizes target & guess (lowercase, strip punctuation & leading `a`/`an`/`the`) with Levenshtein distance `<= 2`. Correct = `+200` per unrevealed unique letter; Wrong/Timeout = `-1,000` (can go negative) + red screen shake & phone vibration `[500, 100, 500]`.
+- **Fuzzy Scoring & Match Flow**: Normalizes target & guess (lowercase, strip punctuation & leading `a`/`an`/`the`) with Levenshtein distance `<= 2`. Correct = `+200` per unrevealed unique letter; Wrong/Timeout = `-600` (can go negative) + red screen shake & phone vibration `[500, 100, 500]`.
 
 ## Sideloading onto Chromecast with Google TV
 1. Download `app-release.apk` from the latest **Actions → Build Android TV Release APK** artifact.
