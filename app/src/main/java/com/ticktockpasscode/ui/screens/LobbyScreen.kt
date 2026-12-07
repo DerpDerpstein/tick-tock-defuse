@@ -74,7 +74,7 @@ fun LobbyScreen(
                     letterSpacing = 3.sp
                 )
                 Text(
-                    text = "TACTICAL BOMB DEFUSAL PARTY PROTOCOL • 2–6 ENGINEERS",
+                    text = "TACTICAL BOMB DEFUSAL PARTY PROTOCOL • 1–6 ENGINEERS",
                     color = TacticalColors.TextMuted,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -286,7 +286,7 @@ fun LobbyScreen(
                 text = if (state.canStartGame) {
                     "START MISSION (${state.totalRounds} BOMBS)"
                 } else {
-                    "NEED 2+ ENGINEERS TO START"
+                    "NEED 1+ ENGINEER TO START"
                 },
                 onClick = onStartGame,
                 enabled = state.canStartGame,

@@ -123,7 +123,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             val s = _state.value
             if (s.phase != GamePhase.LOBBY && s.phase != GamePhase.PODIUM) return
             val activePlayers = s.players.filter { it.connected }
-            if (activePlayers.size < 2) return
+            if (activePlayers.isEmpty()) return
 
             val resetPlayers = activePlayers.map {
                 it.copy(score = 0, defusals = 0, explosions = 0)
@@ -183,7 +183,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         when (phaseToResume) {
             GamePhase.ACTIVE_ROUND -> {
                 soundEngine.unmute()
-                soundEngine.startRoundMusic(_state.value.totalSecondsRemaining)
+                soundEngine.startRoundMusic(_state.value.totalSecondsRemaining, advanceTrack = false)
                 launchRoundLoop()
             }
             GamePhase.BUZZ_LOCK -> {
@@ -504,12 +504,11 @@ class GameController(private val appContext: Context) : GameServerListener {
 
         broadcastStateSync()
         if (finishedMatch) {
-            soundEngine.stopMusic()
-            soundEngine.playDefusalChime()
+            soundEngine.playMissionCompleteMusic()
             return
         }
 
-        soundEngine.startRoundMusic(roundSeconds)
+        soundEngine.startRoundMusic(roundSeconds, advanceTrack = true)
         launchRoundLoop()
     }
 

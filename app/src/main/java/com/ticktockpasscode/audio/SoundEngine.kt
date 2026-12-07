@@ -34,7 +34,20 @@ class SoundEngine(context: Context) {
     private val musicLock = Any()
     private var currentMusicPlayer: MediaPlayer? = null
     private var currentMusicTag: String? = null
+    private var currentMusicVolume: Float = 0.70f
+    private var fadingOutPlayer: MediaPlayer? = null
     private var delayedMusicFuture: ScheduledFuture<*>? = null
+    private var fadeInFuture: ScheduledFuture<*>? = null
+    private var fadeOutFuture: ScheduledFuture<*>? = null
+
+    private val gameplayTracks = listOf(
+        "audio/game_music.m4a",
+        "audio/game_music_2.m4a",
+        "audio/game_music_3.m4a",
+        "audio/lobby_music.m4a"
+    )
+    private var gameplayTrackIndex = 0
+    private var currentRoundTrackAsset = gameplayTracks[0]
 
     // Preloaded PCM buffers (realistic tick/tock/beep samples + synthesized SFX in RAM)
     private val tickNormalPcm = loadWavAssetPcm(appContext, "audio/tick.wav")
@@ -65,33 +78,58 @@ class SoundEngine(context: Context) {
     fun playLobbyMusic() {
         synchronized(musicLock) {
             if (currentMusicTag == "lobby" && currentMusicPlayer?.isPlaying == true) return
-            stopMusicLocked()
-            val mp = createAssetMediaPlayer("audio/lobby_music.m4a", volume = 0.70f, looping = true) ?: return
+            crossfadeOutCurrentLocked(durationMs = 1000L)
+            val mp = createAssetMediaPlayer("audio/lobby_music.m4a", volume = 0.0f, looping = true) ?: return
             currentMusicPlayer = mp
             currentMusicTag = "lobby"
+            currentMusicVolume = 0.70f
             mp.start()
+            startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1200L)
+        }
+    }
+
+    fun playMissionCompleteMusic() {
+        synchronized(musicLock) {
+            if (currentMusicTag == "podium" && currentMusicPlayer?.isPlaying == true) return
+            crossfadeOutCurrentLocked(durationMs = 900L)
+            val mp = createAssetMediaPlayer("audio/mission_complete.m4a", volume = 0.0f, looping = true) ?: return
+            currentMusicPlayer = mp
+            currentMusicTag = "podium"
+            currentMusicVolume = 0.70f
+            mp.start()
+            startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1000L)
         }
     }
 
     /**
-     * Plays stereo game music at 70% volume, timed so the track ends exactly when the
-     * round countdown hits 0. If the remaining countdown is longer than the track,
-     * plays silence at the start and kicks in at the exact moment needed to finish at 0.
+     * Cycles through 4 stereo gameplay tracks at 70% volume, timed so the track ends
+     * right when the round countdown hits 0. Smoothly crossfades out any previous music
+     * and fades the new gameplay track in over 1.8s so mid-song starts feel seamless.
+     * If the remaining countdown is longer than the track, plays silence at the start.
      */
-    fun startRoundMusic(remainingSeconds: Int) {
+    fun startRoundMusic(remainingSeconds: Int, advanceTrack: Boolean = true) {
         synchronized(musicLock) {
-            stopMusicLocked()
-            if (muted.get()) return
-            val mp = createAssetMediaPlayer("audio/game_music.m4a", volume = 0.70f, looping = false) ?: return
+            if (muted.get()) {
+                stopMusicLocked()
+                return
+            }
+            if (advanceTrack) {
+                currentRoundTrackAsset = gameplayTracks[gameplayTrackIndex % gameplayTracks.size]
+                gameplayTrackIndex = (gameplayTrackIndex + 1) % gameplayTracks.size
+            }
+            crossfadeOutCurrentLocked(durationMs = 1400L)
+            val mp = createAssetMediaPlayer(currentRoundTrackAsset, volume = 0.0f, looping = false) ?: return
             val songDurationMs = mp.duration.toLong().coerceAtLeast(1000L)
             val remainingMs = remainingSeconds.coerceAtLeast(1) * 1000L
             currentMusicPlayer = mp
             currentMusicTag = "round"
+            currentMusicVolume = 0.70f
 
             if (remainingMs <= songDurationMs) {
                 val seekMs = (songDurationMs - remainingMs).toInt().coerceIn(0, (songDurationMs - 100L).toInt().coerceAtLeast(0))
                 mp.seekTo(seekMs)
                 mp.start()
+                startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1800L)
             } else {
                 val delayMs = remainingMs - songDurationMs
                 delayedMusicFuture = musicScheduler.schedule({
@@ -99,7 +137,9 @@ class SoundEngine(context: Context) {
                         if (!muted.get() && currentMusicPlayer === mp && currentMusicTag == "round") {
                             try {
                                 mp.seekTo(0)
+                                mp.setVolume(0.0f, 0.0f)
                                 mp.start()
+                                startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1800L)
                             } catch (_: Throwable) {
                             }
                         }
@@ -115,20 +155,115 @@ class SoundEngine(context: Context) {
         }
     }
 
+    private fun crossfadeOutCurrentLocked(durationMs: Long) {
+        delayedMusicFuture?.cancel(false)
+        delayedMusicFuture = null
+        fadeInFuture?.cancel(false)
+        fadeInFuture = null
+        releaseFadingOutLocked()
+
+        val oldMp = currentMusicPlayer
+        val startVol = currentMusicVolume
+        currentMusicPlayer = null
+        currentMusicTag = null
+
+        if (oldMp == null) return
+        val isPlaying = try { oldMp.isPlaying } catch (_: Throwable) { false }
+        if (!isPlaying || durationMs <= 0L) {
+            safeReleasePlayer(oldMp)
+            return
+        }
+
+        fadingOutPlayer = oldMp
+        val steps = 20
+        val stepMs = (durationMs / steps).coerceAtLeast(25L)
+        var step = 0
+        fadeOutFuture = musicScheduler.scheduleAtFixedRate({
+            synchronized(musicLock) {
+                if (fadingOutPlayer !== oldMp) {
+                    fadeOutFuture?.cancel(false)
+                    return@synchronized
+                }
+                step++
+                val frac = (1f - step.toFloat() / steps.toFloat()).coerceIn(0f, 1f)
+                val vol = startVol * frac
+                try {
+                    if (step >= steps) {
+                        fadeOutFuture?.cancel(false)
+                        fadeOutFuture = null
+                        fadingOutPlayer = null
+                        safeReleasePlayer(oldMp)
+                    } else {
+                        oldMp.setVolume(vol, vol)
+                    }
+                } catch (_: Throwable) {
+                    fadeOutFuture?.cancel(false)
+                    fadeOutFuture = null
+                    fadingOutPlayer = null
+                    safeReleasePlayer(oldMp)
+                }
+            }
+        }, stepMs, stepMs, TimeUnit.MILLISECONDS)
+    }
+
+    private fun startFadeInLocked(mp: MediaPlayer, targetVolume: Float, durationMs: Long) {
+        fadeInFuture?.cancel(false)
+        val steps = 24
+        val stepMs = (durationMs / steps).coerceAtLeast(30L)
+        var step = 0
+        fadeInFuture = musicScheduler.scheduleAtFixedRate({
+            synchronized(musicLock) {
+                if (muted.get() || currentMusicPlayer !== mp) {
+                    fadeInFuture?.cancel(false)
+                    return@synchronized
+                }
+                step++
+                val frac = (step.toFloat() / steps.toFloat()).coerceIn(0f, 1f)
+                val vol = targetVolume * frac
+                try {
+                    mp.setVolume(vol, vol)
+                    if (step >= steps) {
+                        fadeInFuture?.cancel(false)
+                        fadeInFuture = null
+                    }
+                } catch (_: Throwable) {
+                    fadeInFuture?.cancel(false)
+                    fadeInFuture = null
+                }
+            }
+        }, stepMs, stepMs, TimeUnit.MILLISECONDS)
+    }
+
+    private fun releaseFadingOutLocked() {
+        fadeOutFuture?.cancel(false)
+        fadeOutFuture = null
+        fadingOutPlayer?.let { old ->
+            fadingOutPlayer = null
+            safeReleasePlayer(old)
+        }
+    }
+
+    private fun safeReleasePlayer(mp: MediaPlayer) {
+        try {
+            if (mp.isPlaying) mp.stop()
+        } catch (_: Throwable) {
+        }
+        try {
+            mp.release()
+        } catch (_: Throwable) {
+        }
+    }
+
     private fun stopMusicLocked() {
         delayedMusicFuture?.cancel(false)
         delayedMusicFuture = null
+        fadeInFuture?.cancel(false)
+        fadeInFuture = null
+        releaseFadingOutLocked()
         currentMusicTag = null
         currentMusicPlayer?.let { mp ->
             currentMusicPlayer = null
-            try {
-                if (mp.isPlaying) mp.stop()
-            } catch (_: Throwable) {
-            }
-            try {
-                mp.release()
-            } catch (_: Throwable) {
-            }
+            safeReleasePlayer(mp)
         }
     }
 
@@ -190,6 +325,7 @@ class SoundEngine(context: Context) {
             if (mp != null) {
                 currentMusicPlayer = mp
                 currentMusicTag = "defused"
+                currentMusicVolume = 0.65f
                 mp.start()
             }
         }
@@ -205,6 +341,7 @@ class SoundEngine(context: Context) {
             if (mp != null) {
                 currentMusicPlayer = mp
                 currentMusicTag = "blown"
+                currentMusicVolume = 0.60f
                 mp.start()
             }
         }

@@ -1,6 +1,13 @@
 package com.ticktockpasscode.ui.screens
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -21,10 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ticktockpasscode.R
 import com.ticktockpasscode.model.GameState
 import com.ticktockpasscode.ui.components.EngineerAvatar
 import com.ticktockpasscode.ui.components.HazardStripeBar
@@ -39,15 +50,49 @@ fun ActiveRoundScreen(state: GameState) {
         targetValue = if (state.isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HudBorder,
         label = "dangerBorder"
     )
+    val isLastFiveSeconds = state.totalSecondsRemaining in 1..5
+    val flashTransition = rememberInfiniteTransition(label = "last5RedFlash")
+    val redFlashAlpha by flashTransition.animateFloat(
+        initialValue = 0.05f,
+        targetValue = 0.44f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 250, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "redFlashAlpha"
+    )
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(TacticalColors.ObsidianBg)
     ) {
-        HazardStripeBar(
-            stripeColor = if (state.isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HazardAmber
+        // Flashing red danger background for the final 5 seconds
+        if (isLastFiveSeconds) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(TacticalColors.DangerRed.copy(alpha = redFlashAlpha))
+            )
+        }
+
+        // Giant cartoon bomb backdrop (4x larger, strictly underneath all HUD elements)
+        Image(
+            painter = painterResource(id = R.drawable.cartoon_bomb),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            alpha = 0.30f,
+            modifier = Modifier
+                .size(560.dp)
+                .align(Alignment.Center)
         )
+
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            HazardStripeBar(
+                stripeColor = if (state.isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HazardAmber
+            )
 
         // Top Tactical HUD Strip
         Row(
@@ -107,7 +152,7 @@ fun ActiveRoundScreen(state: GameState) {
                 PulsingBombCore(
                     secondsRemaining = state.totalSecondsRemaining,
                     isFinalCountdown = state.isFinalCountdown,
-                    size = 172.dp
+                    size = 148.dp
                 )
 
                 Column(
@@ -137,7 +182,7 @@ fun ActiveRoundScreen(state: GameState) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(TacticalColors.HudPanel)
+                    .background(TacticalColors.HudPanel.copy(alpha = 0.86f))
                     .border(2.dp, dangerBorder, RoundedCornerShape(16.dp))
                     .padding(horizontal = 24.dp, vertical = 26.dp),
                 contentAlignment = Alignment.Center
@@ -194,6 +239,7 @@ fun ActiveRoundScreen(state: GameState) {
         HazardStripeBar(
             stripeColor = if (state.isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HazardAmber
         )
+        }
     }
 }
 

@@ -72,7 +72,7 @@ data class GameState(
     val explosionTriggerCount: Int = 0
 ) {
     val canStartGame: Boolean
-        get() = players.count { it.connected } >= 2
+        get() = players.count { it.connected } >= 1
 
     val takenEngineerIds: Set<String>
         get() = players.filter { it.connected }.map { it.engineer.id }.toSet()

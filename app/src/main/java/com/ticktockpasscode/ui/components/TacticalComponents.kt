@@ -105,14 +105,15 @@ fun PulsingBombCore(
         modifier = modifier.size(size),
         contentAlignment = Alignment.Center
     ) {
-        // Outer pulsing danger halo behind the cartoon bomb
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.size(size)) {
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
             val maxR = this.size.minDimension / 2f
+
+            // Outer glowing halo
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        coreColor.copy(alpha = if (isFinalCountdown) 0.60f else 0.30f),
+                        coreColor.copy(alpha = if (isFinalCountdown) 0.55f else 0.30f),
                         Color.Transparent
                     ),
                     center = center,
@@ -121,48 +122,44 @@ fun PulsingBombCore(
                 radius = maxR * pulse,
                 center = center
             )
-        }
 
-        // Cartoon bomb device graphic behind the countdown clock
-        Image(
-            painter = painterResource(id = R.drawable.cartoon_bomb),
-            contentDescription = "Cartoon Bomb",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(4.dp)
-        )
-
-        // Centered glowing countdown dial overlay for razor-sharp readability
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val center = Offset(this.size.width / 2f, this.size.height / 2f)
-            val dialR = this.size.minDimension * 0.31f
-
+            // Outer tactical housing ring
             drawCircle(
-                color = Color(0xD90A0D12),
-                radius = dialR,
+                color = TacticalColors.HudPanelElevated,
+                radius = maxR * 0.78f,
                 center = center
             )
             drawCircle(
-                color = if (isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HazardAmber,
-                radius = dialR,
+                color = if (isFinalCountdown) TacticalColors.DangerRed else TacticalColors.LcdCyan.copy(alpha = 0.75f),
+                radius = maxR * 0.78f,
                 center = center,
-                style = Stroke(width = 3.5.dp.toPx())
+                style = Stroke(width = 4.dp.toPx())
+            )
+
+            // Inner pulsing red core
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0xFFFF8A80), coreColor, Color(0xFF7F0018)),
+                    center = center,
+                    radius = maxR * 0.56f * (0.92f + 0.08f * pulse)
+                ),
+                radius = maxR * 0.54f * (0.92f + 0.08f * pulse),
+                center = center
             )
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = String.format("%02d", secondsRemaining.coerceAtLeast(0)),
-                color = if (isFinalCountdown) Color(0xFFFF6B6B) else Color.White,
-                fontSize = 36.sp,
+                color = Color.White,
+                fontSize = 38.sp,
                 fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.Monospace
             )
             Text(
                 text = if (isFinalCountdown) "CRITICAL" else "SEC",
-                color = if (isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HazardAmber,
-                fontSize = 10.sp,
+                color = Color.White.copy(alpha = 0.85f),
+                fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 1.5.sp

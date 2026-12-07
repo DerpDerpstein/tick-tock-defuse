@@ -306,7 +306,7 @@
           <button class="chip-btn" data-rounds="20">20</button>
         </div>
         <button class="primary-btn" id="startGameBtn" style="margin-top:12px;" disabled>
-          WAITING FOR 2+ ENGINEERS
+          WAITING FOR AN ENGINEER
         </button>
       </div>
     </div>
@@ -961,7 +961,7 @@
         });
         const startBtn = document.getElementById("startGameBtn");
         startBtn.disabled = !s.canStart;
-        startBtn.textContent = s.canStart ? `START MISSION (${s.totalRounds} BOMBS)` : "WAITING FOR 2+ ENGINEERS";
+        startBtn.textContent = s.canStart ? `START MISSION (${s.totalRounds} BOMBS)` : "WAITING FOR AN ENGINEER";
       } else {
         statusBox.style.display = "none";
       }
