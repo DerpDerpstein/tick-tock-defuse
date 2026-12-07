@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Compile & Upload app-release.apk
@@ -47,3 +50,15 @@ jobs:
           name: app-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 90
+
+      - name: Publish APK to GitHub Release (direct Downloader URL)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 app/build/outputs/apk/release/app-release.apk --clobber
+          else
+            gh release create v1.0.0 app/build/outputs/apk/release/app-release.apk \
+              --title "Tick Tock Passcode v1.0.0" \
+              --notes "Direct APK download for Chromecast with Google TV (1.9 MB)."
+          fi
