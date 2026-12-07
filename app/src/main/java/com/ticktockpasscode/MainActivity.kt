@@ -1,6 +1,7 @@
 package com.ticktockpasscode
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
@@ -10,11 +11,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import com.ticktockpasscode.game.GameController
 import com.ticktockpasscode.model.GamePhase
@@ -33,6 +36,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Prevent Chromecast Ambient Mode / screensaver while playing
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
         gameController = GameController(applicationContext)
         gameController.start()
 
@@ -41,6 +47,11 @@ class MainActivity : ComponentActivity() {
                 TickTockApp(controller = gameController)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onDestroy() {
@@ -53,6 +64,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun TickTockApp(controller: GameController) {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        view.keepScreenOn = true
+        onDispose { view.keepScreenOn = false }
+    }
     val state by controller.state.collectAsState()
 
     val shakeX = remember { Animatable(0f) }

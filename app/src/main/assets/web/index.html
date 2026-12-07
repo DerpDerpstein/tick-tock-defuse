@@ -241,6 +241,14 @@
 <main>
   <!-- 1. SELECT ENGINEER / LOBBY -->
   <section id="screenLobby" class="screen active">
+    <div id="httpsBanner" style="display:none; background:rgba(0,229,255,0.14); border:2px solid #00E5FF; border-radius:12px; padding:10px 12px; text-align:center;">
+      <div style="font-size:12px; font-weight:800; color:#00E5FF; margin-bottom:6px;">WANT HANDS-FREE AUTO-MIC ON BUZZ-IN?</div>
+      <button class="primary-btn" id="switchHttpsBtn" style="padding:10px; font-size:13px;">ENABLE AUTO-MIC (SWITCH TO HTTPS)</button>
+      <div style="font-size:10px; color:var(--muted); margin-top:5px;">Tap Advanced → Proceed once on the local cert warning</div>
+    </div>
+    <div id="httpsReadyBadge" style="display:none; text-align:center; font-family:'Courier New',monospace; font-size:11px; font-weight:800; color:#00E676; background:rgba(0,230,118,0.12); border:1px solid #00E676; border-radius:8px; padding:6px;">
+      AUTO-MIC READY (HTTPS SECURE MODE)
+    </div>
     <div class="hud-title">SELECT YOUR BOMB DEFUSAL ENGINEER</div>
     <div class="eng-grid" id="engineerGrid"></div>
 
@@ -496,11 +504,87 @@
     send({ type: "START_GAME" });
   });
 
+  // Show HTTPS Auto-Mic switcher if on plain HTTP
+  if (location.protocol === "http:") {
+    const banner = document.getElementById("httpsBanner");
+    if (banner) banner.style.display = "block";
+    const switchBtn = document.getElementById("switchHttpsBtn");
+    if (switchBtn) {
+      switchBtn.addEventListener("click", () => {
+        location.href = `https://${location.hostname}:8443/`;
+      });
+    }
+  } else {
+    const badge = document.getElementById("httpsReadyBadge");
+    if (badge) badge.style.display = "block";
+  }
+
+  let recognitionActive = false;
+
   document.getElementById("buzzBtn").addEventListener("click", () => {
     unlockAudioAndVibrate();
     mutePhoneAudio();
+    // Start SpeechRecognition synchronously inside the tap gesture so Android Chrome / iOS Safari allow auto-mic!
+    preStartVoiceOnGesture();
     send({ type: "BUZZ" });
   });
+
+  function preStartVoiceOnGesture() {
+    guessSubmitted = false;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || !window.isSecureContext) {
+      recognitionActive = false;
+      return;
+    }
+    try {
+      stopVoiceRecognition();
+      recognition = new SR();
+      recognition.lang = "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      recognitionActive = true;
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        let finalText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += t;
+          else interim += t;
+        }
+        const shown = (finalText || interim).trim();
+        document.getElementById("transcriptPreview").textContent = shown ? `"${shown}"` : "";
+        if (shown) document.getElementById("guessInput").value = shown;
+        if (finalText.trim()) {
+          submitFinalGuess(finalText.trim());
+        }
+      };
+
+      recognition.onerror = () => {
+        recognitionActive = false;
+        if (screens.buzzActive.classList.contains("active")) {
+          activateTextFallback("USE KEYBOARD MIC OR TYPE PASSCODE!");
+        }
+      };
+
+      recognition.onend = () => {
+        recognitionActive = false;
+        if (!guessSubmitted && screens.buzzActive.classList.contains("active")) {
+          const typed = document.getElementById("guessInput").value.trim();
+          if (typed) {
+            submitFinalGuess(typed);
+          } else {
+            activateTextFallback("TAP KEYBOARD MIC OR TYPE PASSCODE!");
+          }
+        }
+      };
+
+      recognition.start();
+    } catch (e) {
+      recognitionActive = false;
+    }
+  }
 
   document.getElementById("fallbackForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -540,54 +624,21 @@
     preview.textContent = "";
     submitBtn.disabled = false;
 
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      activateTextFallback("TYPE PASSCODE OR TAP KEYBOARD MIC!");
+    if (recognitionActive && recognition) {
+      status.textContent = "MIC LIVE — SPEAK PASSCODE NOW!";
       return;
     }
 
-    try {
-      recognition = new SR();
-      recognition.lang = "en-US";
-      recognition.interimResults = true;
-      recognition.continuous = false;
-      recognition.maxAlternatives = 1;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || !window.isSecureContext) {
+      activateTextFallback("USE KEYBOARD MIC OR SWITCH TO HTTPS FOR AUTO-MIC!");
+      return;
+    }
 
+    preStartVoiceOnGesture();
+    if (recognitionActive) {
       status.textContent = "MIC LIVE — SPEAK PASSCODE NOW!";
-      recognition.onresult = (event) => {
-        let interim = "";
-        let finalText = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const t = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalText += t;
-          else interim += t;
-        }
-        const shown = (finalText || interim).trim();
-        preview.textContent = shown ? `"${shown}"` : "";
-        if (shown) input.value = shown;
-        if (finalText.trim()) {
-          submitFinalGuess(finalText.trim());
-        }
-      };
-
-      recognition.onerror = (event) => {
-        // Plain HTTP browsers often return not-allowed / service-not-allowed / security
-        activateTextFallback("MIC BLOCKED ON HTTP — USE KEYBOARD MIC OR TYPE!");
-      };
-
-      recognition.onend = () => {
-        if (!guessSubmitted) {
-          const typed = input.value.trim();
-          if (typed) {
-            submitFinalGuess(typed);
-          } else {
-            activateTextFallback("TAP KEYBOARD MIC OR TYPE PASSCODE!");
-          }
-        }
-      };
-
-      recognition.start();
-    } catch (err) {
+    } else {
       activateTextFallback("USE KEYBOARD MIC OR TYPE PASSCODE!");
     }
   }
@@ -718,6 +769,7 @@
       startBuzzBar(msg.durationMs || 6000);
       startVoiceOrFallback();
     } else {
+      stopVoiceRecognition();
       const card = document.getElementById("lockedCard");
       card.style.borderColor = msg.engineerColor;
       document.getElementById("lockedAvatar").innerHTML = getAvatarSvg(msg.engineerId, msg.engineerColor);

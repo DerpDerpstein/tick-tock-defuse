@@ -5,9 +5,11 @@ import fi.iki.elonen.NanoHTTPD
 import fi.iki.elonen.NanoWSD
 import org.json.JSONObject
 import java.io.IOException
+import java.security.KeyStore
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import javax.net.ssl.KeyManagerFactory
 
 interface GameServerListener {
     fun onClientConnected(clientId: String)
@@ -16,13 +18,14 @@ interface GameServerListener {
 }
 
 /**
- * Embedded HTTP + WebSocket server on port 8080 using NanoWSD.
- * Serves the zero-install phone web controller over HTTP and maintains
+ * Embedded HTTP/HTTPS + WebSocket server using NanoWSD.
+ * Serves the zero-install phone web controller and maintains
  * real-time low-latency WebSocket connections with up to 6 phones.
  */
 class GameServer(
-    context: Context,
+    private val context: Context,
     port: Int = 8080,
+    private val useHttps: Boolean = false,
     private val listener: GameServerListener
 ) : NanoWSD(port) {
 
@@ -58,6 +61,15 @@ class GameServer(
     }
 
     fun startServer() {
+        if (useHttps) {
+            val keyStore = KeyStore.getInstance("PKCS12")
+            context.assets.open("server.p12").use { stream ->
+                keyStore.load(stream, "ticktock".toCharArray())
+            }
+            val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
+            kmf.init(keyStore, "ticktock".toCharArray())
+            makeSecure(NanoHTTPD.makeSSLSocketFactory(keyStore, kmf), null)
+        }
         // Timeout = 0 keeps WebSocket connections alive without 5-second read timeouts
         start(0, false)
     }

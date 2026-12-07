@@ -32,7 +32,8 @@ class GameController(context: Context) : GameServerListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val phraseBank = PhraseBank.loadFromAssets(context)
     private val soundEngine = SoundEngine()
-    private val server = GameServer(context, port = 8080, listener = this)
+    private val httpServer = GameServer(context, port = 8080, useHttps = false, listener = this)
+    private val httpsServer = GameServer(context, port = 8443, useHttps = true, listener = this)
 
     private val _state = MutableStateFlow(GameState())
     val state: StateFlow<GameState> = _state.asStateFlow()
@@ -46,6 +47,16 @@ class GameController(context: Context) : GameServerListener {
     private var buzzJob: Job? = null
     private var transitionJob: Job? = null
 
+    private fun broadcastAll(message: JSONObject) {
+        httpServer.broadcast(message)
+        httpsServer.broadcast(message)
+    }
+
+    private fun sendToClient(clientId: String, message: JSONObject) {
+        httpServer.sendTo(clientId, message)
+        httpsServer.sendTo(clientId, message)
+    }
+
     fun start() {
         val ip = NetworkUtils.getLocalIpv4Address()
         val url = "http://$ip:8080"
@@ -53,9 +64,12 @@ class GameController(context: Context) : GameServerListener {
             _state.value = _state.value.copy(serverUrl = url)
         }
         try {
-            server.startServer()
+            httpServer.startServer()
         } catch (_: Throwable) {
-            // Port may already be bound on quick restart
+        }
+        try {
+            httpsServer.startServer()
+        } catch (_: Throwable) {
         }
     }
 
@@ -65,7 +79,11 @@ class GameController(context: Context) : GameServerListener {
         transitionJob?.cancel()
         soundEngine.release()
         try {
-            server.stopServer()
+            httpServer.stopServer()
+        } catch (_: Throwable) {
+        }
+        try {
+            httpsServer.stopServer()
         } catch (_: Throwable) {
         }
         scope.cancel()
@@ -362,7 +380,7 @@ class GameController(context: Context) : GameServerListener {
                 }
 
                 broadcastFinalCountdownSec?.let { secs ->
-                    server.broadcast(
+                    broadcastAll(
                         JSONObject()
                             .put("type", "FINAL_COUNTDOWN")
                             .put("secondsLeft", secs)
@@ -396,7 +414,7 @@ class GameController(context: Context) : GameServerListener {
         }
 
         // Broadcast BUZZ_LOCK so all phones immediately mute Web Audio, flash engineer color, and lock out
-        server.broadcast(
+        broadcastAll(
             JSONObject()
                 .put("type", "BUZZ_LOCK")
                 .put("playerId", buzzedPlayer.playerId)
@@ -419,7 +437,7 @@ class GameController(context: Context) : GameServerListener {
             var lastSecondNotified = 6
 
             // Initial vibrate tick at start of 6s window
-            server.sendTo(
+            sendToClient(
                 player.playerId,
                 JSONObject().put("type", "BUZZ_TICK").put("secondsLeft", 6)
             )
@@ -437,7 +455,7 @@ class GameController(context: Context) : GameServerListener {
                 val secLeft = ((remaining + 999L) / 1000L).toInt()
                 if (secLeft < lastSecondNotified && secLeft > 0) {
                     lastSecondNotified = secLeft
-                    server.sendTo(
+                    sendToClient(
                         player.playerId,
                         JSONObject().put("type", "BUZZ_TICK").put("secondsLeft", secLeft)
                     )
@@ -515,7 +533,7 @@ class GameController(context: Context) : GameServerListener {
         }
 
         soundEngine.playDefusalChime()
-        server.broadcast(
+        broadcastAll(
             JSONObject()
                 .put("type", "DEFUSED")
                 .put("phrase", phrase)
@@ -570,7 +588,7 @@ class GameController(context: Context) : GameServerListener {
         }
 
         soundEngine.playExplosionBoom()
-        server.broadcast(
+        broadcastAll(
             JSONObject()
                 .put("type", "EXPLODE")
                 .put("phrase", phrase)
@@ -683,15 +701,15 @@ class GameController(context: Context) : GameServerListener {
 
     private fun broadcastStateSync() {
         // Send general state sync; clients already know their own clientId from initial welcome
-        server.broadcast(buildStateSyncJson())
+        broadcastAll(buildStateSyncJson())
     }
 
     private fun sendStateSyncTo(clientId: String) {
-        server.sendTo(clientId, buildStateSyncJson(forClientId = clientId))
+        sendToClient(clientId, buildStateSyncJson(forClientId = clientId))
     }
 
     private fun sendErrorTo(clientId: String, message: String) {
-        server.sendTo(
+        sendToClient(
             clientId,
             JSONObject()
                 .put("type", "ERROR")
