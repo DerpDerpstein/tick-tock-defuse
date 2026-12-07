@@ -45,7 +45,7 @@ fun RoundResultScreen(state: GameState) {
         RoundOutcome.EXPLODED_TIMEOUT ->
             "${result.actingPlayer?.engineer?.displayName} ran out of time in the 10-second window!"
         RoundOutcome.EXPLODED_AUTO_DETONATE ->
-            "Time expired! Final unique letter never reveals — AUTO-DETONATED!"
+            "Time expired! Final unique letter never reveals — ALL ENGINEERS -200 PTS!"
     }
 
     Column(
@@ -104,12 +104,29 @@ fun RoundResultScreen(state: GameState) {
                     }
                 }
             } else {
-                Text(
-                    text = detail,
-                    color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Column(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(TacticalColors.HudPanel)
+                        .border(2.5.dp, accent, RoundedCornerShape(16.dp))
+                        .padding(horizontal = 28.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = detail,
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "${result.pointsDelta} PTS  •  ALL PLAYERS",
+                        color = accent,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Monospace
+                    )
+                }
             }
 
             // Full Phrase Revealed in Green (defused) or Red (exploded)

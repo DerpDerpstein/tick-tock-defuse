@@ -107,7 +107,7 @@ fun ActiveRoundScreen(state: GameState) {
                 PulsingBombCore(
                     secondsRemaining = state.totalSecondsRemaining,
                     isFinalCountdown = state.isFinalCountdown,
-                    size = 148.dp
+                    size = 172.dp
                 )
 
                 Column(

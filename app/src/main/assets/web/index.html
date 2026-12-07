@@ -229,6 +229,47 @@
     font-weight: 800; font-size: 13px; display: none; z-index: 99;
     box-shadow: 0 6px 24px rgba(0,0,0,0.6);
   }
+  .hold-menu-wrap {
+    display: none;
+    padding: 0 14px 12px;
+    flex-shrink: 0;
+  }
+  .hold-menu-wrap.visible { display: block; }
+  .hold-menu-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+  }
+  .hold-menu-btn.holding {
+    border-color: var(--hazard);
+    color: #fff;
+  }
+  .hold-menu-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    background: rgba(255, 179, 0, 0.35);
+    pointer-events: none;
+  }
+  .hold-menu-label {
+    position: relative;
+    z-index: 1;
+  }
 </style>
 </head>
 <body>
@@ -351,6 +392,13 @@
     </div>
   </section>
 </main>
+
+<div class="hold-menu-wrap" id="holdMenuWrap">
+  <button type="button" class="hold-menu-btn" id="holdMenuBtn">
+    <div class="hold-menu-fill" id="holdMenuFill"></div>
+    <span class="hold-menu-label" id="holdMenuLabel">HOLD 3s • BACK TO MENU</span>
+  </button>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -862,6 +910,10 @@
   }
 
   function renderState(s) {
+    const holdMenuWrap = document.getElementById("holdMenuWrap");
+    if (holdMenuWrap) {
+      holdMenuWrap.classList.toggle("visible", s.phase !== "LOBBY" && s.phase !== "PODIUM");
+    }
     const players = s.players || [];
     const me = players.find(p => p.playerId === myClientId);
     if (me) {
@@ -964,7 +1016,7 @@
       if (isDefused) sub = `${rr.engineerName} cracked the passcode!`;
       else if (rr.outcome === "EXPLODED_WRONG_GUESS") sub = `${rr.engineerName} cut the wrong wire!`;
       else if (rr.outcome === "EXPLODED_TIMEOUT") sub = `${rr.engineerName} ran out of time!`;
-      else sub = "Bomb auto-detonated!";
+      else sub = "Bomb auto-detonated! All engineers -200 PTS";
 
       document.getElementById("resultSubtitle").textContent = sub;
       const phraseEl = document.getElementById("resultPhrase");
@@ -976,7 +1028,9 @@
         ptsEl.textContent = `+${rr.pointsDelta} PTS`;
         ptsEl.style.color = "#00E676";
       } else if (rr.pointsDelta < 0) {
-        ptsEl.textContent = `${rr.pointsDelta} PTS`;
+        ptsEl.textContent = rr.outcome === "EXPLODED_AUTO_DETONATE"
+          ? `${rr.pointsDelta} PTS (ALL)`
+          : `${rr.pointsDelta} PTS`;
         ptsEl.style.color = "#FF1744";
       } else {
         ptsEl.textContent = "NO SURVIVORS";
@@ -1009,6 +1063,60 @@
       });
     }
   }
+
+  // --- 3-Second Press-and-Hold Back to Menu Button ---
+  (function initHoldMenuBtn() {
+    const btn = document.getElementById("holdMenuBtn");
+    const fill = document.getElementById("holdMenuFill");
+    const label = document.getElementById("holdMenuLabel");
+    if (!btn) return;
+    const HOLD_MS = 3000;
+    let holdStart = 0;
+    let holdRaf = 0;
+    let triggered = false;
+
+    function resetHold() {
+      cancelAnimationFrame(holdRaf);
+      holdStart = 0;
+      triggered = false;
+      btn.classList.remove("holding");
+      fill.style.width = "0%";
+      label.textContent = "HOLD 3s • BACK TO MENU";
+    }
+
+    function stepHold() {
+      if (!holdStart || triggered) return;
+      const elapsed = performance.now() - holdStart;
+      const pct = Math.min(100, (elapsed / HOLD_MS) * 100);
+      fill.style.width = pct.toFixed(1) + "%";
+      const rem = Math.max(0, (HOLD_MS - elapsed) / 1000);
+      label.textContent = `HOLDING... ${rem.toFixed(1)}s`;
+      if (elapsed >= HOLD_MS) {
+        triggered = true;
+        label.textContent = "RETURNING TO LOBBY...";
+        vibrate([60, 40, 80]);
+        send({ type: "RETURN_LOBBY" });
+        setTimeout(resetHold, 600);
+        return;
+      }
+      holdRaf = requestAnimationFrame(stepHold);
+    }
+
+    function startHold(e) {
+      e.preventDefault();
+      if (holdStart) return;
+      holdStart = performance.now();
+      triggered = false;
+      btn.classList.add("holding");
+      holdRaf = requestAnimationFrame(stepHold);
+    }
+
+    btn.addEventListener("pointerdown", startHold);
+    btn.addEventListener("pointerup", resetHold);
+    btn.addEventListener("pointercancel", resetHold);
+    btn.addEventListener("pointerleave", resetHold);
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+  })();
 
   connect();
 })();

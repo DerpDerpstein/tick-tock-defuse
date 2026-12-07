@@ -84,6 +84,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             httpsServer.startServer()
         } catch (_: Throwable) {
         }
+        soundEngine.playLobbyMusic()
     }
 
     fun stop() {
@@ -182,6 +183,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         when (phaseToResume) {
             GamePhase.ACTIVE_ROUND -> {
                 soundEngine.unmute()
+                soundEngine.startRoundMusic(_state.value.totalSecondsRemaining)
                 launchRoundLoop()
             }
             GamePhase.BUZZ_LOCK -> {
@@ -239,6 +241,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         transitionJob?.cancel()
         soundEngine.unmute()
 
+        var roundSeconds = 0
         synchronized(lock) {
             val s = _state.value
             if (s.phase == GamePhase.LOBBY || s.phase == GamePhase.PODIUM) return
@@ -255,6 +258,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             remainingUniqueLetters = uniqueLetters
 
             val totalSec = uniqueLetters.size * 5
+            roundSeconds = totalSec
             _state.value = s.copy(
                 phase = GamePhase.ACTIVE_ROUND,
                 isPaused = false,
@@ -272,6 +276,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         }
 
         broadcastStateSync()
+        soundEngine.startRoundMusic(roundSeconds)
         launchRoundLoop()
     }
 
@@ -302,6 +307,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             )
         }
         broadcastStateSync()
+        soundEngine.playLobbyMusic()
     }
 
     // --- WebSocket Callbacks ---
@@ -457,6 +463,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         soundEngine.unmute()
 
         var finishedMatch = false
+        var roundSeconds = 0
         synchronized(lock) {
             val s = _state.value
             val nextRoundNum = s.currentRound + 1
@@ -477,6 +484,7 @@ class GameController(private val appContext: Context) : GameServerListener {
                 remainingUniqueLetters = uniqueLetters
 
                 val totalSec = uniqueLetters.size * 5
+                roundSeconds = totalSec
                 _state.value = s.copy(
                     phase = GamePhase.ACTIVE_ROUND,
                     currentRound = nextRoundNum,
@@ -496,10 +504,12 @@ class GameController(private val appContext: Context) : GameServerListener {
 
         broadcastStateSync()
         if (finishedMatch) {
+            soundEngine.stopMusic()
             soundEngine.playDefusalChime()
             return
         }
 
+        soundEngine.startRoundMusic(roundSeconds)
         launchRoundLoop()
     }
 
@@ -748,7 +758,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             )
         }
 
-        soundEngine.playDefusalChime()
+        soundEngine.playDefusedSequence()
         broadcastAll(
             JSONObject()
                 .put("type", "DEFUSED")
@@ -766,7 +776,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         actingPlayer: PlayerState?,
         submittedGuess: String?
     ) {
-        val penalty = if (actingPlayer != null) -600 else 0
+        val penalty = if (actingPlayer != null) -600 else -200
         val phrase: String
 
         synchronized(lock) {
@@ -779,7 +789,10 @@ class GameController(private val appContext: Context) : GameServerListener {
                     } else it
                 }
             } else {
-                s.players
+                // Auto-detonate: every player loses 200 points
+                s.players.map {
+                    it.copy(score = it.score + penalty)
+                }
             }
             val updatedActing = actingPlayer?.let { ap ->
                 updatedPlayers.firstOrNull { it.playerId == ap.playerId }

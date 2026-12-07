@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
+import com.ticktockpasscode.R
 import com.ticktockpasscode.model.Engineer
 import com.ticktockpasscode.ui.theme.TacticalColors
 
@@ -100,15 +105,14 @@ fun PulsingBombCore(
         modifier = modifier.size(size),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = Modifier.size(size)) {
+        // Outer pulsing danger halo behind the cartoon bomb
+        Canvas(modifier = Modifier.fillMaxSize()) {
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
             val maxR = this.size.minDimension / 2f
-
-            // Outer glowing halo
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        coreColor.copy(alpha = if (isFinalCountdown) 0.55f else 0.30f),
+                        coreColor.copy(alpha = if (isFinalCountdown) 0.60f else 0.30f),
                         Color.Transparent
                     ),
                     center = center,
@@ -117,44 +121,48 @@ fun PulsingBombCore(
                 radius = maxR * pulse,
                 center = center
             )
+        }
 
-            // Outer tactical housing ring
+        // Cartoon bomb device graphic behind the countdown clock
+        Image(
+            painter = painterResource(id = R.drawable.cartoon_bomb),
+            contentDescription = "Cartoon Bomb",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp)
+        )
+
+        // Centered glowing countdown dial overlay for razor-sharp readability
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val center = Offset(this.size.width / 2f, this.size.height / 2f)
+            val dialR = this.size.minDimension * 0.31f
+
             drawCircle(
-                color = TacticalColors.HudPanelElevated,
-                radius = maxR * 0.78f,
+                color = Color(0xD90A0D12),
+                radius = dialR,
                 center = center
             )
             drawCircle(
-                color = if (isFinalCountdown) TacticalColors.DangerRed else TacticalColors.LcdCyan.copy(alpha = 0.75f),
-                radius = maxR * 0.78f,
+                color = if (isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HazardAmber,
+                radius = dialR,
                 center = center,
-                style = Stroke(width = 4.dp.toPx())
-            )
-
-            // Inner pulsing red core
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFFF8A80), coreColor, Color(0xFF7F0018)),
-                    center = center,
-                    radius = maxR * 0.56f * (0.92f + 0.08f * pulse)
-                ),
-                radius = maxR * 0.54f * (0.92f + 0.08f * pulse),
-                center = center
+                style = Stroke(width = 3.5.dp.toPx())
             )
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = String.format("%02d", secondsRemaining.coerceAtLeast(0)),
-                color = Color.White,
-                fontSize = 38.sp,
+                color = if (isFinalCountdown) Color(0xFFFF6B6B) else Color.White,
+                fontSize = 36.sp,
                 fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.Monospace
             )
             Text(
                 text = if (isFinalCountdown) "CRITICAL" else "SEC",
-                color = Color.White.copy(alpha = 0.85f),
-                fontSize = 11.sp,
+                color = if (isFinalCountdown) TacticalColors.DangerRed else TacticalColors.HazardAmber,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 1.5.sp

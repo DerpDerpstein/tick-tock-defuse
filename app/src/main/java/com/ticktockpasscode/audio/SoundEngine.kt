@@ -4,10 +4,13 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.MediaPlayer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.PI
 import kotlin.math.exp
@@ -21,21 +24,30 @@ import kotlin.random.Random
  * defusal chimes, and deep explosion booms in memory, with instant dead-quiet mute on buzz-in.
  */
 class SoundEngine(context: Context) {
+    private val appContext = context.applicationContext
     private val sampleRate = 22050
     private val executor = Executors.newCachedThreadPool()
+    private val musicScheduler = Executors.newSingleThreadScheduledExecutor()
     private val activeTracks = CopyOnWriteArrayList<AudioTrack>()
     private val muted = AtomicBoolean(false)
 
-    // Preloaded PCM buffers (realistic tick/tock samples + synthesized SFX in RAM)
-    private val tickNormalPcm = loadWavAssetPcm(context, "audio/tick.wav")
+    private val musicLock = Any()
+    private var currentMusicPlayer: MediaPlayer? = null
+    private var currentMusicTag: String? = null
+    private var delayedMusicFuture: ScheduledFuture<*>? = null
+
+    // Preloaded PCM buffers (realistic tick/tock/beep samples + synthesized SFX in RAM)
+    private val tickNormalPcm = loadWavAssetPcm(appContext, "audio/tick.wav")
         ?: synthTick(freq = 1150.0, durationMs = 45, amp = 0.45)
-    private val tockNormalPcm = loadWavAssetPcm(context, "audio/tock.wav")
+    private val tockNormalPcm = loadWavAssetPcm(appContext, "audio/tock.wav")
         ?: synthTick(freq = 880.0, durationMs = 45, amp = 0.40)
     private val tickUrgentPcm = makeUrgentVariant(tickNormalPcm, pitchRatio = 1.12, gain = 1.25)
     private val tockUrgentPcm = makeUrgentVariant(tockNormalPcm, pitchRatio = 1.12, gain = 1.25)
     private val letterRevealPcm = synthLetterReveal()
     private val buzzAlarmPcm = synthBuzzAlarm()
     private val defusalChimePcm = synthDefusalChime()
+    private val defuseBeepPcm = loadWavAssetPcm(appContext, "audio/defuse_beep.wav")
+        ?: defusalChimePcm
     private val explosionBoomPcm = synthExplosionBoom()
 
     private var tickToggle = false
@@ -43,10 +55,102 @@ class SoundEngine(context: Context) {
     fun muteAll() {
         muted.set(true)
         stopAllActiveTracks()
+        stopMusic()
     }
 
     fun unmute() {
         muted.set(false)
+    }
+
+    fun playLobbyMusic() {
+        synchronized(musicLock) {
+            if (currentMusicTag == "lobby" && currentMusicPlayer?.isPlaying == true) return
+            stopMusicLocked()
+            val mp = createAssetMediaPlayer("audio/lobby_music.m4a", volume = 0.70f, looping = true) ?: return
+            currentMusicPlayer = mp
+            currentMusicTag = "lobby"
+            mp.start()
+        }
+    }
+
+    /**
+     * Plays stereo game music at 70% volume, timed so the track ends exactly when the
+     * round countdown hits 0. If the remaining countdown is longer than the track,
+     * plays silence at the start and kicks in at the exact moment needed to finish at 0.
+     */
+    fun startRoundMusic(remainingSeconds: Int) {
+        synchronized(musicLock) {
+            stopMusicLocked()
+            if (muted.get()) return
+            val mp = createAssetMediaPlayer("audio/game_music.m4a", volume = 0.70f, looping = false) ?: return
+            val songDurationMs = mp.duration.toLong().coerceAtLeast(1000L)
+            val remainingMs = remainingSeconds.coerceAtLeast(1) * 1000L
+            currentMusicPlayer = mp
+            currentMusicTag = "round"
+
+            if (remainingMs <= songDurationMs) {
+                val seekMs = (songDurationMs - remainingMs).toInt().coerceIn(0, (songDurationMs - 100L).toInt().coerceAtLeast(0))
+                mp.seekTo(seekMs)
+                mp.start()
+            } else {
+                val delayMs = remainingMs - songDurationMs
+                delayedMusicFuture = musicScheduler.schedule({
+                    synchronized(musicLock) {
+                        if (!muted.get() && currentMusicPlayer === mp && currentMusicTag == "round") {
+                            try {
+                                mp.seekTo(0)
+                                mp.start()
+                            } catch (_: Throwable) {
+                            }
+                        }
+                    }
+                }, delayMs, TimeUnit.MILLISECONDS)
+            }
+        }
+    }
+
+    fun stopMusic() {
+        synchronized(musicLock) {
+            stopMusicLocked()
+        }
+    }
+
+    private fun stopMusicLocked() {
+        delayedMusicFuture?.cancel(false)
+        delayedMusicFuture = null
+        currentMusicTag = null
+        currentMusicPlayer?.let { mp ->
+            currentMusicPlayer = null
+            try {
+                if (mp.isPlaying) mp.stop()
+            } catch (_: Throwable) {
+            }
+            try {
+                mp.release()
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun createAssetMediaPlayer(assetPath: String, volume: Float, looping: Boolean): MediaPlayer? {
+        return try {
+            appContext.assets.openFd(assetPath).use { afd ->
+                MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_GAME)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    isLooping = looping
+                    setVolume(volume, volume)
+                    prepare()
+                }
+            }
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     fun playTick(urgent: Boolean = false) {
@@ -77,16 +181,42 @@ class SoundEngine(context: Context) {
         playPcmAsync(defusalChimePcm)
     }
 
+    fun playDefusedSequence() {
+        muted.set(false)
+        stopAllActiveTracks()
+        synchronized(musicLock) {
+            stopMusicLocked()
+            val mp = createAssetMediaPlayer("audio/bomb_defused.m4a", volume = 0.65f, looping = false)
+            if (mp != null) {
+                currentMusicPlayer = mp
+                currentMusicTag = "defused"
+                mp.start()
+            }
+        }
+        playPcmAsync(defuseBeepPcm)
+    }
+
     fun playExplosionBoom() {
         muted.set(false)
         stopAllActiveTracks()
+        synchronized(musicLock) {
+            stopMusicLocked()
+            val mp = createAssetMediaPlayer("audio/bomb_blown.m4a", volume = 0.60f, looping = false)
+            if (mp != null) {
+                currentMusicPlayer = mp
+                currentMusicTag = "blown"
+                mp.start()
+            }
+        }
         playPcmAsync(explosionBoomPcm)
     }
 
     fun release() {
         muted.set(true)
         stopAllActiveTracks()
+        stopMusic()
         executor.shutdownNow()
+        musicScheduler.shutdownNow()
     }
 
     private fun stopAllActiveTracks() {

@@ -111,12 +111,12 @@ fun LobbyScreen(
             // Left QR Panel
             Column(
                 modifier = Modifier
-                    .weight(0.38f)
+                    .weight(0.41f)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(16.dp))
                     .background(TacticalColors.HudPanel)
                     .border(2.dp, TacticalColors.LcdCyan.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                    .padding(20.dp),
+                    .padding(horizontal = 16.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -148,22 +148,30 @@ fun LobbyScreen(
                 }
 
                 Spacer(Modifier.height(14.dp))
+                val displayUrl = state.serverUrl.ifBlank { "Starting server..." }
+                val urlFontSize = when {
+                    displayUrl.length >= 26 -> 13.5.sp
+                    displayUrl.length >= 22 -> 15.sp
+                    else -> 16.5.sp
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(TacticalColors.ObsidianBg)
                         .border(1.5.dp, TacticalColors.HazardAmber, RoundedCornerShape(8.dp))
-                        .padding(vertical = 10.dp, horizontal = 12.dp),
+                        .padding(vertical = 10.dp, horizontal = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = state.serverUrl.ifBlank { "Starting server..." },
+                        text = displayUrl,
                         color = TacticalColors.HazardAmber,
-                        fontSize = 18.sp,
+                        fontSize = urlFontSize,
                         fontWeight = FontWeight.Black,
                         fontFamily = FontFamily.Monospace,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -178,7 +186,7 @@ fun LobbyScreen(
             // Right 6 Engineers Roster (2 rows of 3)
             Column(
                 modifier = Modifier
-                    .weight(0.62f)
+                    .weight(0.59f)
                     .fillMaxHeight(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
