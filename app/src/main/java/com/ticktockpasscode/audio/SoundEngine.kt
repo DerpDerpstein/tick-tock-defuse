@@ -117,7 +117,7 @@ class SoundEngine(context: Context) {
                 currentRoundTrackAsset = gameplayTracks[gameplayTrackIndex % gameplayTracks.size]
                 gameplayTrackIndex = (gameplayTrackIndex + 1) % gameplayTracks.size
             }
-            crossfadeOutCurrentLocked(durationMs = 1400L)
+            crossfadeOutCurrentLocked(durationMs = 600L)
             val mp = createAssetMediaPlayer(currentRoundTrackAsset, volume = 0.0f, looping = false) ?: return
             val songDurationMs = mp.duration.toLong().coerceAtLeast(1000L)
             val remainingMs = remainingSeconds.coerceAtLeast(1) * 1000L
@@ -129,7 +129,7 @@ class SoundEngine(context: Context) {
                 val seekMs = (songDurationMs - remainingMs).toInt().coerceIn(0, (songDurationMs - 100L).toInt().coerceAtLeast(0))
                 mp.seekTo(seekMs)
                 mp.start()
-                startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1800L)
+                startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1500L)
             } else {
                 val delayMs = remainingMs - songDurationMs
                 delayedMusicFuture = musicScheduler.schedule({
@@ -139,7 +139,7 @@ class SoundEngine(context: Context) {
                                 mp.seekTo(0)
                                 mp.setVolume(0.0f, 0.0f)
                                 mp.start()
-                                startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1800L)
+                                startFadeInLocked(mp, targetVolume = 0.70f, durationMs = 1500L)
                             } catch (_: Throwable) {
                             }
                         }

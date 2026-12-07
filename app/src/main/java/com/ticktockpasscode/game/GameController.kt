@@ -109,6 +109,26 @@ class GameController(private val appContext: Context) : GameServerListener {
         scope.cancel()
     }
 
+    fun onAppBackgrounded() {
+        soundEngine.muteAll()
+    }
+
+    fun onAppForegrounded() {
+        val phase = synchronized(lock) { _state.value.phase }
+        val paused = synchronized(lock) { _state.value.isPaused }
+        if (paused) return
+        soundEngine.unmute()
+        when (phase) {
+            GamePhase.LOBBY -> scope.launch { soundEngine.playLobbyMusic() }
+            GamePhase.PODIUM -> scope.launch { soundEngine.playMissionCompleteMusic() }
+            GamePhase.ACTIVE_ROUND -> {
+                val secs = synchronized(lock) { _state.value.totalSecondsRemaining }
+                scope.launch { soundEngine.startRoundMusic(secs, advanceTrack = false) }
+            }
+            else -> Unit
+        }
+    }
+
     // --- TV Remote or Host Phone Actions ---
 
     fun setTotalRounds(rounds: Int) {
