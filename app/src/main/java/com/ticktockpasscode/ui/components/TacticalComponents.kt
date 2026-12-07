@@ -192,12 +192,12 @@ fun LcdPasscodeBoard(
 
     FlowRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(46.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         for (word in words) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 for (ch in word) {
