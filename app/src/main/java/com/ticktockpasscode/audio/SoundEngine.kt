@@ -1,8 +1,11 @@
 package com.ticktockpasscode.audio
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -12,21 +15,24 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Zero-asset synthesized PCM AudioTrack SFX engine for Tick Tock Passcode.
- * Generates crisp tactical ticks, letter reveal blips, buzz alarms, defusal chimes,
- * and deep explosion booms in memory, with instant dead-quiet mute on buzz-in.
+ * Hybrid PCM AudioTrack SFX engine for Tick Tock Defuse.
+ * Uses realistic sampled mechanical tick/tock WAV clips from assets (with urgent
+ * pitch/gain variants) alongside synthesized letter reveal blips, buzz alarms,
+ * defusal chimes, and deep explosion booms in memory, with instant dead-quiet mute on buzz-in.
  */
-class SoundEngine {
+class SoundEngine(context: Context) {
     private val sampleRate = 22050
     private val executor = Executors.newCachedThreadPool()
     private val activeTracks = CopyOnWriteArrayList<AudioTrack>()
     private val muted = AtomicBoolean(false)
 
-    // Pre-synthesized PCM buffers (lightweight, ~100KB total in RAM)
-    private val tickNormalPcm = synthTick(freq = 1150.0, durationMs = 45, amp = 0.45)
-    private val tockNormalPcm = synthTick(freq = 880.0, durationMs = 45, amp = 0.40)
-    private val tickUrgentPcm = synthTick(freq = 1650.0, durationMs = 65, amp = 0.65)
-    private val tockUrgentPcm = synthTick(freq = 1320.0, durationMs = 65, amp = 0.60)
+    // Preloaded PCM buffers (realistic tick/tock samples + synthesized SFX in RAM)
+    private val tickNormalPcm = loadWavAssetPcm(context, "audio/tick.wav")
+        ?: synthTick(freq = 1150.0, durationMs = 45, amp = 0.45)
+    private val tockNormalPcm = loadWavAssetPcm(context, "audio/tock.wav")
+        ?: synthTick(freq = 880.0, durationMs = 45, amp = 0.40)
+    private val tickUrgentPcm = makeUrgentVariant(tickNormalPcm, pitchRatio = 1.12, gain = 1.25)
+    private val tockUrgentPcm = makeUrgentVariant(tockNormalPcm, pitchRatio = 1.12, gain = 1.25)
     private val letterRevealPcm = synthLetterReveal()
     private val buzzAlarmPcm = synthBuzzAlarm()
     private val defusalChimePcm = synthDefusalChime()
@@ -146,6 +152,55 @@ class SoundEngine {
                 }
             }
         }
+    }
+
+    private fun loadWavAssetPcm(context: Context, assetPath: String): ShortArray? {
+        return try {
+            val bytes = context.assets.open(assetPath).use { it.readBytes() }
+            if (bytes.size < 44) return null
+            val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            // Walk RIFF chunks starting after 12-byte RIFF/WAVE header to locate "data"
+            var offset = 12
+            while (offset + 8 <= bytes.size) {
+                val id0 = bytes[offset].toInt().toChar()
+                val id1 = bytes[offset + 1].toInt().toChar()
+                val id2 = bytes[offset + 2].toInt().toChar()
+                val id3 = bytes[offset + 3].toInt().toChar()
+                val chunkSize = bb.getInt(offset + 4)
+                val dataStart = offset + 8
+                if (id0 == 'd' && id1 == 'a' && id2 == 't' && id3 == 'a') {
+                    val safeLen = chunkSize.coerceIn(0, bytes.size - dataStart)
+                    val sampleCount = safeLen / 2
+                    val out = ShortArray(sampleCount)
+                    bb.position(dataStart)
+                    for (i in 0 until sampleCount) {
+                        out[i] = bb.short
+                    }
+                    return out
+                }
+                if (chunkSize < 0) break
+                offset = dataStart + chunkSize + (chunkSize and 1)
+            }
+            null
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun makeUrgentVariant(source: ShortArray, pitchRatio: Double, gain: Double): ShortArray {
+        if (source.isEmpty()) return source
+        val outLen = (source.size / pitchRatio).toInt().coerceAtLeast(1)
+        val out = ShortArray(outLen)
+        for (i in 0 until outLen) {
+            val srcPos = i * pitchRatio
+            val idx = srcPos.toInt()
+            val frac = srcPos - idx
+            val s0 = source[idx.coerceAtMost(source.lastIndex)].toDouble()
+            val s1 = source[(idx + 1).coerceAtMost(source.lastIndex)].toDouble()
+            val interp = s0 + (s1 - s0) * frac
+            out[i] = (interp * gain).toInt().coerceIn(-32767, 32767).toShort()
+        }
+        return out
     }
 
     private fun synthTick(freq: Double, durationMs: Int, amp: Double): ShortArray {
