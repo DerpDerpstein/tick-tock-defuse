@@ -180,7 +180,16 @@ class GameController(context: Context) : GameServerListener {
 
     override fun onClientMessage(clientId: String, type: String, payload: JSONObject) {
         when (type) {
-            "SELECT_ENGINEER" -> handleSelectEngineer(clientId, payload.optString("engineerId"))
+            "HELLO" -> handleHello(
+                clientId = clientId,
+                token = payload.optString("token", ""),
+                engineerId = payload.optString("engineerId", "")
+            )
+            "SELECT_ENGINEER" -> handleSelectEngineer(
+                clientId = clientId,
+                engineerId = payload.optString("engineerId"),
+                token = payload.optString("token", "")
+            )
             "START_GAME" -> startMatch()
             "SET_ROUNDS" -> setTotalRounds(payload.optInt("rounds", 10))
             "BUZZ" -> handleBuzz(clientId)
@@ -190,7 +199,50 @@ class GameController(context: Context) : GameServerListener {
         }
     }
 
-    private fun handleSelectEngineer(clientId: String, engineerId: String) {
+    private fun handleHello(clientId: String, token: String, engineerId: String) {
+        var rebound = false
+        synchronized(lock) {
+            val s = _state.value
+            val existingByToken = if (token.isNotBlank()) {
+                s.players.indexOfFirst { it.sessionToken == token }
+            } else -1
+
+            val targetIdx = if (existingByToken >= 0) {
+                existingByToken
+            } else if (s.phase != GamePhase.LOBBY && engineerId.isNotBlank()) {
+                s.players.indexOfFirst { !it.connected && it.engineer.id.equals(engineerId, ignoreCase = true) }
+            } else -1
+
+            if (targetIdx >= 0) {
+                val oldPlayer = s.players[targetIdx]
+                val updatedPlayer = oldPlayer.copy(
+                    playerId = clientId,
+                    connected = true,
+                    sessionToken = token.ifBlank { oldPlayer.sessionToken }
+                )
+                val updatedPlayers = s.players.toMutableList().apply {
+                    set(targetIdx, updatedPlayer)
+                }
+                val updatedBuzzed = if (s.buzzedPlayer?.playerId == oldPlayer.playerId) {
+                    updatedPlayer
+                } else {
+                    s.buzzedPlayer
+                }
+                _state.value = s.copy(
+                    players = ensureHost(updatedPlayers),
+                    buzzedPlayer = updatedBuzzed
+                )
+                rebound = true
+            }
+        }
+
+        sendStateSyncTo(clientId)
+        if (rebound) {
+            broadcastStateSync()
+        }
+    }
+
+    private fun handleSelectEngineer(clientId: String, engineerId: String, token: String = "") {
         val engineer = Engineer.fromId(engineerId) ?: return
         var accepted = false
         synchronized(lock) {
@@ -210,7 +262,13 @@ class GameController(context: Context) : GameServerListener {
             val existing = s.players.firstOrNull { it.playerId == clientId }
             val updatedList = if (existing != null) {
                 s.players.map {
-                    if (it.playerId == clientId) it.copy(engineer = engineer, connected = true) else it
+                    if (it.playerId == clientId) {
+                        it.copy(
+                            engineer = engineer,
+                            connected = true,
+                            sessionToken = token.ifBlank { it.sessionToken }
+                        )
+                    } else it
                 }
             } else {
                 if (s.players.count { it.connected } >= 6) {
@@ -220,7 +278,8 @@ class GameController(context: Context) : GameServerListener {
                 s.players + PlayerState(
                     playerId = clientId,
                     engineer = engineer,
-                    isHost = s.players.none { it.connected }
+                    isHost = s.players.none { it.connected },
+                    sessionToken = token
                 )
             }
             _state.value = s.copy(players = ensureHost(updatedList))

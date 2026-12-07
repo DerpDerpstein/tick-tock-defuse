@@ -27,7 +27,8 @@ data class PlayerState(
     val defusals: Int = 0,
     val explosions: Int = 0,
     val connected: Boolean = true,
-    val isHost: Boolean = false
+    val isHost: Boolean = false,
+    val sessionToken: String = ""
 )
 
 data class RoundResult(

@@ -486,7 +486,10 @@
     `;
     card.addEventListener("click", () => {
       unlockAudioAndVibrate();
-      send({ type: "SELECT_ENGINEER", engineerId: eng.id });
+      requestWakeLock();
+      savedEngineerId = eng.id;
+      try { localStorage.setItem("ttp_engineer", eng.id); } catch (e) {}
+      send({ type: "SELECT_ENGINEER", engineerId: eng.id, token: playerToken });
     });
     grid.appendChild(card);
   });
@@ -675,36 +678,111 @@
     tick();
   }
 
-  // --- WebSocket Connection ---
+  // --- Persistent Session Token & Screen Wake Lock ---
+  let playerToken = "";
+  let savedEngineerId = "";
+  try {
+    playerToken = localStorage.getItem("ttp_token") || "";
+    if (!playerToken) {
+      playerToken = "p_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem("ttp_token", playerToken);
+    }
+    savedEngineerId = localStorage.getItem("ttp_engineer") || "";
+  } catch (e) {
+    playerToken = "p_" + Math.random().toString(36).slice(2);
+  }
+
+  let wakeLock = null;
+  async function requestWakeLock() {
+    try {
+      if ("wakeLock" in navigator && document.visibilityState === "visible") {
+        if (wakeLock) return;
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      }
+    } catch (e) {}
+  }
+
+  // --- Resilient WebSocket Connection (handles phone screen sleep!) ---
+  let reconnectTimer = null;
+  let pongTimer = null;
+
   function connect() {
+    clearTimeout(reconnectTimer);
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     const url = `${proto}//${location.host}/ws`;
-    ws = new WebSocket(url);
+    const sock = new WebSocket(url);
+    ws = sock;
 
-    ws.onopen = () => {
+    sock.onopen = () => {
+      if (ws !== sock) return;
       const badge = document.getElementById("connBadge");
       badge.textContent = "CONNECTED";
       badge.classList.remove("offline");
+      // Immediately re-bind to our existing player/engineer after sleep or refresh!
+      send({ type: "HELLO", token: playerToken, engineerId: savedEngineerId });
+      requestWakeLock();
     };
 
-    ws.onclose = () => {
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      ws = null;
       const badge = document.getElementById("connBadge");
       badge.textContent = "RECONNECTING...";
       badge.classList.add("offline");
-      setTimeout(connect, 1500);
+      clearTimeout(reconnectTimer);
+      reconnectTimer = setTimeout(connect, 900);
     };
 
-    ws.onerror = () => {
-      try { ws.close(); } catch (e) {}
+    sock.onerror = () => {
+      try { sock.close(); } catch (e) {}
     };
 
-    ws.onmessage = (ev) => {
+    sock.onmessage = (ev) => {
+      if (ws !== sock) return;
+      clearTimeout(pongTimer);
       try {
         const msg = JSON.parse(ev.data);
+        if (msg.type === "PONG") return;
         handleMessage(msg);
       } catch (e) {}
     };
   }
+
+  function forceReconnect() {
+    clearTimeout(pongTimer);
+    if (ws) {
+      const old = ws;
+      ws = null;
+      try { old.onclose = null; old.onerror = null; old.onmessage = null; old.close(); } catch (e) {}
+    }
+    connect();
+  }
+
+  function verifyAliveOrReconnect() {
+    requestWakeLock();
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      forceReconnect();
+      return;
+    }
+    clearTimeout(pongTimer);
+    send({ type: "PING" });
+    pongTimer = setTimeout(() => {
+      // Zombie socket after phone sleep — force fresh reconnect!
+      forceReconnect();
+    }, 1500);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      verifyAliveOrReconnect();
+    }
+  });
+  window.addEventListener("focus", () => { verifyAliveOrReconnect(); });
+  window.addEventListener("pageshow", () => { verifyAliveOrReconnect(); });
 
   function send(obj) {
     if (ws && ws.readyState === WebSocket.OPEN) {
@@ -712,7 +790,11 @@
     }
   }
 
-  setInterval(() => { send({ type: "PING" }); }, 15000);
+  setInterval(() => {
+    if (document.visibilityState === "visible") {
+      verifyAliveOrReconnect();
+    }
+  }, 10000);
 
   function handleMessage(msg) {
     switch (msg.type) {
