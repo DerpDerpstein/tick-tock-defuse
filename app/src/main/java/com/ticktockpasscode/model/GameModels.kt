@@ -56,8 +56,8 @@ data class GameState(
     val totalSecondsRemaining: Int = 0,
     val isFinalCountdown: Boolean = false,
     val buzzedPlayer: PlayerState? = null,
-    val buzzRemainingMs: Long = 6000L,
-    val buzzTotalMs: Long = 6000L,
+    val buzzRemainingMs: Long = 10000L,
+    val buzzTotalMs: Long = 10000L,
     val roundResult: RoundResult? = null,
     val explosionTriggerCount: Int = 0
 ) {

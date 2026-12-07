@@ -43,7 +43,7 @@ fun RoundResultScreen(state: GameState) {
         RoundOutcome.EXPLODED_WRONG_GUESS ->
             "${result.actingPlayer?.engineer?.displayName} guessed \"${result.submittedGuess.orEmpty()}\" — WRONG WIRE!"
         RoundOutcome.EXPLODED_TIMEOUT ->
-            "${result.actingPlayer?.engineer?.displayName} ran out of time in the 6-second window!"
+            "${result.actingPlayer?.engineer?.displayName} ran out of time in the 10-second window!"
         RoundOutcome.EXPLODED_AUTO_DETONATE ->
             "Time expired! Final unique letter never reveals — AUTO-DETONATED!"
     }

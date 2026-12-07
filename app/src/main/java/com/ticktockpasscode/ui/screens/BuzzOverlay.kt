@@ -101,7 +101,7 @@ fun BuzzOverlay(state: GameState) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "6-SECOND VOICE WINDOW",
+                        text = "10-SECOND VOICE WINDOW",
                         color = TacticalColors.TextMuted,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,

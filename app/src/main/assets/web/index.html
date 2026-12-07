@@ -305,9 +305,9 @@
     <div class="buzz-banner">
       <div id="buzzActiveAvatar" style="width:68px; height:68px; margin:0 auto 6px;"></div>
       <div style="font-size:20px; font-weight:900;" id="buzzActiveName">YOUR TURN!</div>
-      <div style="font-size:12px; color:var(--muted); margin-top:2px;">DEAD-QUIET 6-SECOND PASSCODE WINDOW</div>
+      <div style="font-size:12px; color:var(--muted); margin-top:2px;">DEAD-QUIET 10-SECOND PASSCODE WINDOW</div>
       <div class="timer-track"><div class="timer-fill" id="buzzTimerFill"></div></div>
-      <div style="font-family:'Courier New',monospace; font-size:22px; font-weight:900; color:var(--accent);" id="buzzTimerText">6.0s</div>
+      <div style="font-family:'Courier New',monospace; font-size:22px; font-weight:900; color:var(--accent);" id="buzzTimerText">10.0s</div>
     </div>
 
     <div class="mic-status" id="micStatus">LISTENING FOR PASSCODE...</div>
@@ -848,7 +848,7 @@
       document.getElementById("buzzActiveName").textContent = msg.engineerName.toUpperCase();
       document.getElementById("buzzActiveName").style.color = msg.engineerColor;
       showScreen("buzzActive");
-      startBuzzBar(msg.durationMs || 6000);
+      startBuzzBar(msg.durationMs || 10000);
       startVoiceOrFallback();
     } else {
       stopVoiceRecognition();

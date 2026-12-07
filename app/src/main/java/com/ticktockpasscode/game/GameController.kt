@@ -467,8 +467,8 @@ class GameController(context: Context) : GameServerListener {
             _state.value = s.copy(
                 phase = GamePhase.BUZZ_LOCK,
                 buzzedPlayer = player,
-                buzzRemainingMs = 6000L,
-                buzzTotalMs = 6000L
+                buzzRemainingMs = 10000L,
+                buzzTotalMs = 10000L
             )
         }
 
@@ -480,7 +480,7 @@ class GameController(context: Context) : GameServerListener {
                 .put("engineerId", buzzedPlayer.engineer.id)
                 .put("engineerName", buzzedPlayer.engineer.displayName)
                 .put("engineerColor", buzzedPlayer.engineer.hexColor)
-                .put("durationMs", 6000)
+                .put("durationMs", 10000)
         )
         broadcastStateSync()
 
@@ -490,15 +490,15 @@ class GameController(context: Context) : GameServerListener {
     private fun launchBuzzWindow(player: PlayerState) {
         buzzJob?.cancel()
         buzzJob = scope.launch {
-            val totalMs = 6000L
+            val totalMs = 10000L
             val stepMs = 50L
             var elapsed = 0L
-            var lastSecondNotified = 6
+            var lastSecondNotified = 10
 
-            // Initial vibrate tick at start of 6s window
+            // Initial vibrate tick at start of 10s window
             sendToClient(
                 player.playerId,
-                JSONObject().put("type", "BUZZ_TICK").put("secondsLeft", 6)
+                JSONObject().put("type", "BUZZ_TICK").put("secondsLeft", 10)
             )
 
             while (elapsed < totalMs) {
