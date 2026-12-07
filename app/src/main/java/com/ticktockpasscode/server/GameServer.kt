@@ -1,0 +1,151 @@
+package com.ticktockpasscode.server
+
+import android.content.Context
+import fi.iki.elonen.NanoHTTPD
+import fi.iki.elonen.NanoWSD
+import org.json.JSONObject
+import java.io.IOException
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+
+interface GameServerListener {
+    fun onClientConnected(clientId: String)
+    fun onClientDisconnected(clientId: String)
+    fun onClientMessage(clientId: String, type: String, payload: JSONObject)
+}
+
+/**
+ * Embedded HTTP + WebSocket server on port 8080 using NanoWSD.
+ * Serves the zero-install phone web controller over HTTP and maintains
+ * real-time low-latency WebSocket connections with up to 6 phones.
+ */
+class GameServer(
+    context: Context,
+    port: Int = 8080,
+    private val listener: GameServerListener
+) : NanoWSD(port) {
+
+    private val controllerHtml: String =
+        context.assets.open("web/index.html").bufferedReader().use { it.readText() }
+
+    private val sockets = ConcurrentHashMap<String, ClientSocket>()
+    private val sendExecutor = Executors.newSingleThreadExecutor()
+
+    override fun serveHttp(session: IHTTPSession): Response {
+        val uri = session.uri ?: "/"
+        return when {
+            uri == "/" || uri == "/index.html" -> {
+                newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", controllerHtml).apply {
+                    addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
+                    addHeader("Pragma", "no-cache")
+                }
+            }
+            uri == "/health" -> {
+                newFixedLengthResponse(Response.Status.OK, "application/json", """{"status":"ok"}""")
+            }
+            else -> {
+                newFixedLengthResponse(Response.Status.OK, "text/html; charset=utf-8", controllerHtml).apply {
+                    addHeader("Cache-Control", "no-store")
+                }
+            }
+        }
+    }
+
+    override fun openWebSocket(handshake: IHTTPSession): WebSocket {
+        val clientId = UUID.randomUUID().toString().substring(0, 8)
+        return ClientSocket(handshake, clientId)
+    }
+
+    fun startServer() {
+        // Timeout = 0 keeps WebSocket connections alive without 5-second read timeouts
+        start(0, false)
+    }
+
+    fun stopServer() {
+        for (socket in sockets.values) {
+            try {
+                socket.close(WebSocketFrame.CloseCode.GoingAway, "Server stopping", false)
+            } catch (_: Throwable) {
+            }
+        }
+        sockets.clear()
+        sendExecutor.shutdownNow()
+        stop()
+    }
+
+    fun broadcast(message: JSONObject) {
+        val text = message.toString()
+        sendExecutor.execute {
+            for ((id, socket) in sockets.entries) {
+                try {
+                    if (socket.isOpen) {
+                        socket.send(text)
+                    }
+                } catch (_: Throwable) {
+                    sockets.remove(id)
+                }
+            }
+        }
+    }
+
+    fun sendTo(clientId: String, message: JSONObject) {
+        val text = message.toString()
+        sendExecutor.execute {
+            val socket = sockets[clientId] ?: return@execute
+            try {
+                if (socket.isOpen) {
+                    socket.send(text)
+                }
+            } catch (_: Throwable) {
+                sockets.remove(clientId)
+            }
+        }
+    }
+
+    private inner class ClientSocket(
+        handshake: IHTTPSession,
+        private val clientId: String
+    ) : WebSocket(handshake) {
+
+        override fun onOpen() {
+            sockets[clientId] = this
+            listener.onClientConnected(clientId)
+        }
+
+        override fun onClose(
+            code: WebSocketFrame.CloseCode?,
+            reason: String?,
+            initiatedByRemote: Boolean
+        ) {
+            sockets.remove(clientId)
+            listener.onClientDisconnected(clientId)
+        }
+
+        override fun onMessage(message: WebSocketFrame?) {
+            val payloadStr = message?.textPayload ?: return
+            try {
+                val json = JSONObject(payloadStr)
+                val type = json.optString("type", "")
+                if (type == "PING") {
+                    sendTo(clientId, JSONObject().put("type", "PONG"))
+                    return
+                }
+                if (type.isNotBlank()) {
+                    listener.onClientMessage(clientId, type, json)
+                }
+            } catch (_: Throwable) {
+                // Ignore malformed payloads
+            }
+        }
+
+        override fun onPong(pong: WebSocketFrame?) {
+            // Keep-alive acknowledged
+        }
+
+        override fun onException(exception: IOException?) {
+            sockets.remove(clientId)
+            listener.onClientDisconnected(clientId)
+        }
+    }
+}

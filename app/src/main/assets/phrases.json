@@ -1,0 +1,1588 @@
+{
+  "phrases": [
+    {
+      "phrase": "PEANUT BUTTER",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CHOCOLATE CHIP COOKIE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "MACARONI AND CHEESE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "GRILLED CHEESE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "PEPPERONI PIZZA",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "ICE CREAM SUNDAE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "STRAWBERRY SHORTCAKE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CINNAMON ROLL",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "MASHED POTATOES",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "FRENCH TOAST",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "APPLE PIE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "BANANA SPLIT",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "BLUEBERRY PANCAKES",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CHICKEN NOODLE SOUP",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "GARLIC BREAD",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "SPAGHETTI AND MEATBALLS",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "HOT CHOCOLATE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "LEMONADE STAND",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "COTTON CANDY",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CARAMEL POPCORN",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "ROOT BEER FLOAT",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "ORANGE JUICE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "WATERMELON SLICE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "SMORES CAMPFIRE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "PRETZEL BITES",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "NACHO CHEESE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "BREAKFAST BURRITO",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "AVOCADO TOAST",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "MAPLE SYRUP",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "PUMPKIN SPICE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CHEESEBURGER DELUXE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "FISH AND CHIPS",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "FRIED RICE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "TACO TUESDAY",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "BAKED POTATO",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CAESAR SALAD",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "ONION RINGS",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "MOZZARELLA STICKS",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CHOCOLATE MILKSHAKE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "GINGERBREAD HOUSE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CUPCAKE FROSTING",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "DONUT SPRINKLES",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "BISCUITS AND GRAVY",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "HONEY MUSTARD",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "TRAIL MIX",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "GUMMY BEARS",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "JELLY BEANS",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "MARSHMALLOWS",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "PINEAPPLE UPSIDE DOWN",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "WAFFLE CONE",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "BUTTERSCOTCH PUDDING",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "CHERRY COBBLER",
+      "category": "Food & Drink"
+    },
+    {
+      "phrase": "GOLDEN RETRIEVER",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "POLAR BEAR",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "GIANT PANDA",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "EMPEROR PENGUIN",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "BALD EAGLE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "HUMPBACK WHALE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "BOTTLENOSE DOLPHIN",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "RED FOX",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "SNOW LEOPARD",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "ARCTIC WOLF",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "GREAT WHITE SHARK",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "SEA TURTLE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "MONARCH BUTTERFLY",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "HONEY BEE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "GRIZZLY BEAR",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "MOUNTAIN LION",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "AFRICAN ELEPHANT",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "CHEETAH SPRINT",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "GIRAFFE NECK",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "KANGAROO POUCH",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "KOALA BEAR",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "RACCOON BANDIT",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "SQUIRREL ACORN",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "HUMMINGBIRD",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "FLAMINGO FLOCK",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "PEACOCK FEATHERS",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "CHAMELEON CAMOUFLAGE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "KOMODO DRAGON",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "BLUE JAY",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "BARN OWL",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "CLOWNFISH",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "OCTOPUS TENTACLES",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "STARFISH",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "JELLYFISH GLOW",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "CORAL REEF",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "RAINFOREST CANOPY",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "NORTHERN LIGHTS",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "GRAND CANYON",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "VOLCANO ERUPTION",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "SHOOTING STAR",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "FULL MOON",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "RAINBOW BRIDGE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "THUNDERSTORM",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "SNOWFLAKE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "AUTUMN LEAVES",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "SUNFLOWER FIELD",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "WATERFALL MIST",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "DESERT CACTUS",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "PINECONE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "SEASHELL",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "TIDAL WAVE",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "GLACIER PEAK",
+      "category": "Animals & Nature"
+    },
+    {
+      "phrase": "ALARM CLOCK",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "TOOTHBRUSH",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "BACKPACK",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "UMBRELLA",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "COFFEE MUG",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "FLASHLIGHT",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "SUNGLASSES",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "HEADPHONES",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "TELEVISION REMOTE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "MICROWAVE OVEN",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "WASHING MACHINE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "VACUUM CLEANER",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "SHOPPING CART",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "SKATEBOARD",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "BICYCLE HELMET",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "ROLLER SKATES",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "SLEEPING BAG",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "CAMPING TENT",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "PICNIC BASKET",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "SUITCASE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "FOUNTAIN PEN",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "PAPER AIRPLANE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "RUBBER DUCK",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "SNOW GLOBE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "TELESCOPE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "BINOCULARS",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "MAGNIFYING GLASS",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "COMPASS NEEDLE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "KEYCHAIN",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "PADLOCK",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "TOOLBOX",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "TAPE MEASURE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "LIGHTBULB",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "BATTERY PACK",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "CHARGING CABLE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "KEYBOARD",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "PILLOWCASE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "BLANKET FORT",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "ROCKING CHAIR",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "BOOKSHELF",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "PICTURE FRAME",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "DOORBELL",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "MAILBOX",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "GARDEN HOSE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "LAWN MOWER",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "WHEELBARROW",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "FISHING ROD",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "HAMMOCK",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "THERMOS BOTTLE",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "LUNCHBOX",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "PIGGY BANK",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "HOURGLASS",
+      "category": "Everyday Objects"
+    },
+    {
+      "phrase": "EIFFEL TOWER",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "STATUE OF LIBERTY",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "GOLDEN GATE BRIDGE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "GREAT WALL",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "NIAGARA FALLS",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "MOUNT EVEREST",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SAHARA DESERT",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "AMAZON RIVER",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "TIMES SQUARE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "CENTRAL PARK",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "HOLLYWOOD SIGN",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "YELLOWSTONE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "AMUSEMENT PARK",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "FERRIS WHEEL",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "ROLLER COASTER",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "WATER PARK",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "TREEHOUSE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "LIGHTHOUSE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "CASTLE TOWER",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "PIRATE SHIP",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SPACE STATION",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "AIRPORT TERMINAL",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "TRAIN STATION",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SUBWAY TUNNEL",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "CRUISE SHIP",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "HOT AIR BALLOON",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SUBMARINE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SCHOOL BUS",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "FIRE STATION",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "PUBLIC LIBRARY",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SCIENCE MUSEUM",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "MOVIE THEATER",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "BOWLING ALLEY",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "ICE SKATING RINK",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "MINI GOLF",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "FARMERS MARKET",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "COFFEE SHOP",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "BAKERY COUNTER",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "GROCERY STORE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "POST OFFICE",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SUMMER CAMP",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "BEACH BOARDWALK",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "MOUNTAIN CABIN",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "SKI RESORT",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "BOTANICAL GARDEN",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "AQUARIUM TANK",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "PLANETARIUM",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "OBSERVATORY",
+      "category": "Places & Travel"
+    },
+    {
+      "phrase": "HOME RUN",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "SLAM DUNK",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "TOUCHDOWN PASS",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "HAT TRICK",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "PENALTY KICK",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "HOLE IN ONE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "STRIKEOUT",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "PHOTO FINISH",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "RELAY RACE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "TUG OF WAR",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "HIDE AND SEEK",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "MUSICAL CHAIRS",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "CAPTURE THE FLAG",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "DODGEBALL",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "JUMP ROPE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "HOPSCOTCH",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "CHECKMATE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "CROSSWORD PUZZLE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "JIGSAW PUZZLE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "BOARD GAME",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "CARD DECK",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "TREASURE HUNT",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "SCAVENGER HUNT",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "ESCAPE ROOM",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "LASER TAG",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "PAINTBALL",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "TABLE TENNIS",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "BADMINTON",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "VOLLEYBALL SPIKE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "SOCCER GOAL",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "HOCKEY PUCK",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "BASEBALL GLOVE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "FOOTBALL HELMET",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "TENNIS RACKET",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "BOWLING PIN",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "GOLD MEDAL",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "TROPHY CASE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "SCOREBOARD",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "HALFTIME SHOW",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "OVERTIME WIN",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "VICTORY LAP",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "BUZZER BEATER",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "FREE THROW",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "SURFBOARD WAVE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "SNOWBOARD JUMP",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "MOUNTAIN BIKE",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "ROCK CLIMBING",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "ARCHERY TARGET",
+      "category": "Sports & Games"
+    },
+    {
+      "phrase": "SUPER HERO",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "SECRET AGENT",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "TIME MACHINE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "MAGIC WAND",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "CRYSTAL BALL",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "FLYING CARPET",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "DRAGON FIRE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "KNIGHT ARMOR",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "PIRATE TREASURE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "HAUNTED HOUSE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "GHOST STORY",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "CAMPFIRE SONG",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "BIRTHDAY PARTY",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "SURPRISE GIFT",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "FIREWORKS SHOW",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "PARADE FLOAT",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "MARCHING BAND",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "GUITAR SOLO",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "DRUM ROLL",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "KARAOKE NIGHT",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "DANCE FLOOR",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "DISCO BALL",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "RED CARPET",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "MOVIE POPCORN",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "COMIC BOOK",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "ACTION FIGURE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "VIDEO GAME",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "HIGH SCORE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "BOSS BATTLE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "POWER UP",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "EXTRA LIFE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "ARCADE CABINET",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "PINBALL MACHINE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "CLAW MACHINE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "MAGIC TRICK",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "JUGGLING BALLS",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "PUPPET SHOW",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "TALENT SHOW",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "STANDUP COMEDY",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "KNOCK KNOCK JOKE",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "RIDDLE ME THIS",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "PLOT TWIST",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "CLIFFHANGER",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "HAPPY ENDING",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "SOUNDTRACK",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "SPOTLIGHT",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "CURTAIN CALL",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "STANDING OVATION",
+      "category": "Pop Culture & Fun"
+    },
+    {
+      "phrase": "SOLAR SYSTEM",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "MILKY WAY",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "BLACK HOLE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "SPACE SHUTTLE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "MARS ROVER",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "MOON LANDING",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "ASTRONAUT SUIT",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "ROCKET LAUNCH",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "GRAVITY PULL",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "MAGNETIC FIELD",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "LIGHTNING BOLT",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "STATIC SHOCK",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "LASER BEAM",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "FIBER OPTICS",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "SOLAR PANEL",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "WIND TURBINE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "ELECTRIC CAR",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "SELF DRIVING",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "ROBOT ARM",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "SMART WATCH",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "VIRTUAL REALITY",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "HOLOGRAM",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "MICROSCOPE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "TEST TUBE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "CHEMISTRY LAB",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "PERIODIC TABLE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "DINOSAUR FOSSIL",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "METEOR SHOWER",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "COMET TAIL",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "ECLIPSE SHADOW",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "SATELLITE DISH",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "RADIO WAVE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "MORSE CODE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "SECRET CIPHER",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "PASSWORD RESET",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "WIFI ROUTER",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "CLOUD STORAGE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "PIXEL ART",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "CIRCUIT BOARD",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "MICROCHIP",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "BATTERY CHARGER",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "TOUCH SCREEN",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "VOICE ASSISTANT",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "DRONE FLIGHT",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "THREE D PRINTER",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "TIME CAPSULE",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "QUANTUM LEAP",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "BRAINSTORM",
+      "category": "Science & Tech"
+    },
+    {
+      "phrase": "PIECE OF CAKE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "BREAK A LEG",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "HIT THE ROAD",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "UNDER THE WEATHER",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "ONCE IN A BLUE MOON",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "SPILL THE BEANS",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "BITE THE BULLET",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "CUT CORNERS",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "EASY AS PIE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "TIME FLIES",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "BETTER LATE THAN NEVER",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "ACTIONS SPEAK LOUDER",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "EARLY BIRD",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "NIGHT OWL",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "SILVER LINING",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "WILD GOOSE CHASE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "BARKING UP THE WRONG TREE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "HOLD YOUR HORSES",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "KEEP YOUR COOL",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "ON CLOUD NINE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "OVER THE MOON",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "OUT OF THE BLUE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "RAIN OR SHINE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "RING A BELL",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "SAVED BY THE BELL",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "SECOND WIND",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "SMOOTH SAILING",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "SPEAK OF THE DEVIL",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "TAKE IT EASY",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "THINK OUTSIDE THE BOX",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "UP IN THE AIR",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "WALK IN THE PARK",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "WHEN PIGS FLY",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "A PENNY FOR YOUR THOUGHTS",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "ALL EARS",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "BACK TO SQUARE ONE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "BEST OF BOTH WORLDS",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "BURN THE MIDNIGHT OIL",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "CALL IT A DAY",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "COLD FEET",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "CROSS YOUR FINGERS",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "DOWN TO EARTH",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "EVERY CLOUD",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "FISH OUT OF WATER",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "GO THE EXTRA MILE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "HANG IN THERE",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "IN A NUTSHELL",
+      "category": "Phrases & Sayings"
+    },
+    {
+      "phrase": "JUMP THE GUN",
+      "category": "Phrases & Sayings"
+    }
+  ]
+}

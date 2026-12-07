@@ -1,0 +1,48 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Dark tactical background -->
+    <path
+        android:fillColor="#0A0D12"
+        android:pathData="M0,0h320v180h-320z" />
+    <!-- Top and bottom hazard strips -->
+    <path
+        android:fillColor="#FFB300"
+        android:pathData="M0,0h320v12h-320z M0,168h320v12h-320z" />
+    <path
+        android:fillColor="#0A0D12"
+        android:pathData="M16,0 L28,0 L16,12 L4,12 Z M48,0 L60,0 L48,12 L36,12 Z M80,0 L92,0 L80,12 L68,12 Z M112,0 L124,0 L112,12 L100,12 Z M144,0 L156,0 L144,12 L132,12 Z M176,0 L188,0 L176,12 L164,12 Z M208,0 L220,0 L208,12 L196,12 Z M240,0 L252,0 L240,12 L228,12 Z M272,0 L284,0 L272,12 L260,12 Z M304,0 L316,0 L304,12 L292,12 Z" />
+    <path
+        android:fillColor="#0A0D12"
+        android:pathData="M16,168 L28,168 L16,180 L4,180 Z M48,168 L60,168 L48,180 L36,180 Z M80,168 L92,168 L80,180 L68,180 Z M112,168 L124,168 L112,180 L100,180 Z M144,168 L156,168 L144,180 L132,180 Z M176,168 L188,168 L176,180 L164,180 Z M208,168 L220,168 L208,180 L196,180 Z M240,168 L252,168 L240,180 L228,180 Z M272,168 L284,168 L272,180 L260,180 Z M304,168 L316,168 L304,180 L292,180 Z" />
+    <!-- Glowing bomb core on left -->
+    <path
+        android:fillColor="#1A2230"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="3"
+        android:pathData="M78,48 A42,42 0 1,1 77.99,48 Z" />
+    <path
+        android:fillColor="#FF1744"
+        android:pathData="M78,66 A24,24 0 1,1 77.99,66 Z" />
+    <path
+        android:fillColor="#FF8A80"
+        android:pathData="M78,78 A12,12 0 1,1 77.99,78 Z" />
+    <!-- LCD Passcode slots on right -->
+    <path
+        android:fillColor="#111A24"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2"
+        android:pathData="M142,56h30v42h-30z M178,56h30v42h-30z M214,56h30v42h-30z M250,56h30v42h-30z" />
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M150,70h14v4h-5v16h-4v-16h-5z M186,70h14v4h-5v16h-4v-16h-5z M222,70h14v12h-10v8h-4v-20z M226,74v4h6v-4z M258,76h14v4h-14z" />
+    <!-- Sub-bar -->
+    <path
+        android:fillColor="#00E676"
+        android:pathData="M142,114h138v8h-138z" />
+    <path
+        android:fillColor="#FF1744"
+        android:pathData="M142,130h86v6h-86z" />
+</vector>
