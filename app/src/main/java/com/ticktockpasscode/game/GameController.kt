@@ -34,7 +34,7 @@ class GameController(private val appContext: Context) : GameServerListener {
     private val phraseBank = PhraseBank.loadFromAssets(appContext)
     private val soundEngine = SoundEngine()
     private val httpServer = GameServer(appContext, port = 8080, useHttps = false, listener = this)
-    private val httpsServer = GameServer(appContext, port = 8443, useHttps = true, listener = this)
+    private val httpsServer = GameServer(appContext, port = 8444, useHttps = true, listener = this)
     private var wifiLock: WifiManager.WifiLock? = null
 
     private val _state = MutableStateFlow(GameState())
