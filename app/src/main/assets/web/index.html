@@ -926,7 +926,10 @@
       document.getElementById("activeEngLabel").textContent = me ? me.shortName.toUpperCase() : "SPECTATOR";
       document.getElementById("activeScoreLabel").textContent = me ? `${me.score}` : "---";
       document.getElementById("activeCategory").textContent = `SECTOR: ${(s.category || "PASSCODE").toUpperCase()}`;
-      document.getElementById("buzzBtn").disabled = !me;
+      document.getElementById("buzzBtn").disabled = !me || !!s.isPaused;
+      document.getElementById("activeHint").textContent = s.isPaused
+        ? "GAME PAUSED ON TV — WAITING FOR HOST..."
+        : "WATCH THE TV • TAP BUZZ IN TO SOLVE!";
       return;
     }
 

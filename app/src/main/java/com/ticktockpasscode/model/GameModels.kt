@@ -41,8 +41,17 @@ data class RoundResult(
     val unrevealedUniqueCount: Int = 0
 )
 
+data class OverridableGuess(
+    val playerId: String,
+    val engineerName: String,
+    val phrase: String,
+    val unrevealedUniqueCount: Int,
+    val penaltyApplied: Int
+)
+
 data class GameState(
     val phase: GamePhase = GamePhase.LOBBY,
+    val isPaused: Boolean = false,
     val serverUrl: String = "",
     val players: List<PlayerState> = emptyList(),
     val totalRounds: Int = 10,
@@ -59,6 +68,7 @@ data class GameState(
     val buzzRemainingMs: Long = 10000L,
     val buzzTotalMs: Long = 10000L,
     val roundResult: RoundResult? = null,
+    val lastOverridableGuess: OverridableGuess? = null,
     val explosionTriggerCount: Int = 0
 ) {
     val canStartGame: Boolean

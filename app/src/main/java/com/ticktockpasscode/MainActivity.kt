@@ -1,6 +1,7 @@
 package com.ticktockpasscode
 
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -24,6 +25,7 @@ import com.ticktockpasscode.model.GamePhase
 import com.ticktockpasscode.ui.screens.ActiveRoundScreen
 import com.ticktockpasscode.ui.screens.BuzzOverlay
 import com.ticktockpasscode.ui.screens.LobbyScreen
+import com.ticktockpasscode.ui.screens.PauseOverlay
 import com.ticktockpasscode.ui.screens.PodiumScreen
 import com.ticktockpasscode.ui.screens.RoundResultScreen
 import com.ticktockpasscode.ui.theme.TacticalColors
@@ -52,6 +54,38 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (::gameController.isInitialized) {
+            val s = gameController.state.value
+            val inMatch = s.phase == GamePhase.ACTIVE_ROUND ||
+                s.phase == GamePhase.BUZZ_LOCK ||
+                s.phase == GamePhase.ROUND_RESULT
+
+            if (inMatch) {
+                when (keyCode) {
+                    KeyEvent.KEYCODE_BACK -> {
+                        if (s.isPaused) gameController.resumeGame() else gameController.pauseGame()
+                        return true
+                    }
+                    KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                    KeyEvent.KEYCODE_MEDIA_PAUSE,
+                    KeyEvent.KEYCODE_MENU -> {
+                        gameController.togglePause()
+                        return true
+                    }
+                    KeyEvent.KEYCODE_DPAD_CENTER,
+                    KeyEvent.KEYCODE_ENTER -> {
+                        if (!s.isPaused) {
+                            gameController.pauseGame()
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onDestroy() {
@@ -125,6 +159,16 @@ private fun TickTockApp(controller: GameController) {
                 modifier = Modifier
                     .fillMaxSize()
                     .background(TacticalColors.DangerRed.copy(alpha = redFlashAlpha.value))
+            )
+        }
+
+        if (state.isPaused) {
+            PauseOverlay(
+                state = state,
+                onResume = { controller.resumeGame() },
+                onCountLastGuessCorrect = { controller.overrideLastGuessAsCorrect() },
+                onRestartRound = { controller.restartCurrentRound() },
+                onReturnToMainMenu = { controller.returnToLobby() }
             )
         }
     }

@@ -7,6 +7,7 @@ import com.ticktockpasscode.model.Engineer
 import com.ticktockpasscode.model.FuzzyMatcher
 import com.ticktockpasscode.model.GamePhase
 import com.ticktockpasscode.model.GameState
+import com.ticktockpasscode.model.OverridableGuess
 import com.ticktockpasscode.model.PhraseBank
 import com.ticktockpasscode.model.PhraseEntry
 import com.ticktockpasscode.model.PlayerState
@@ -126,15 +127,152 @@ class GameController(private val appContext: Context) : GameServerListener {
             val resetPlayers = activePlayers.map {
                 it.copy(score = 0, defusals = 0, explosions = 0)
             }
-            matchPhrases = phraseBank.drawRandomSet(s.totalRounds)
+            matchPhrases = phraseBank.drawRandomSet(s.totalRounds + 15)
             _state.value = s.copy(
+                isPaused = false,
                 players = resetPlayers,
                 currentRound = 0,
                 roundResult = null,
-                buzzedPlayer = null
+                buzzedPlayer = null,
+                lastOverridableGuess = null
             )
         }
         startNextRound()
+    }
+
+    fun togglePause() {
+        val paused = synchronized(lock) { _state.value.isPaused }
+        if (paused) resumeGame() else pauseGame()
+    }
+
+    fun pauseGame() {
+        var didPause = false
+        synchronized(lock) {
+            val s = _state.value
+            val canPause = s.phase == GamePhase.ACTIVE_ROUND ||
+                s.phase == GamePhase.BUZZ_LOCK ||
+                s.phase == GamePhase.ROUND_RESULT
+            if (!canPause || s.isPaused) return
+            roundJob?.cancel()
+            buzzJob?.cancel()
+            transitionJob?.cancel()
+            soundEngine.muteAll()
+            _state.value = s.copy(isPaused = true)
+            didPause = true
+        }
+        if (didPause) {
+            broadcastStateSync()
+        }
+    }
+
+    fun resumeGame() {
+        val phaseToResume: GamePhase
+        val activeBuzzed: PlayerState?
+        val remainingBuzzMs: Long
+        synchronized(lock) {
+            val s = _state.value
+            if (!s.isPaused) return
+            phaseToResume = s.phase
+            activeBuzzed = s.buzzedPlayer
+            remainingBuzzMs = s.buzzRemainingMs
+            _state.value = s.copy(isPaused = false)
+        }
+        broadcastStateSync()
+
+        when (phaseToResume) {
+            GamePhase.ACTIVE_ROUND -> {
+                soundEngine.unmute()
+                launchRoundLoop()
+            }
+            GamePhase.BUZZ_LOCK -> {
+                val p = activeBuzzed
+                if (p != null && remainingBuzzMs > 200L) {
+                    launchBuzzWindow(p, durationMs = remainingBuzzMs)
+                } else {
+                    restartCurrentRound()
+                }
+            }
+            GamePhase.ROUND_RESULT -> {
+                soundEngine.unmute()
+                scheduleNextRoundTransition()
+            }
+            else -> Unit
+        }
+    }
+
+    fun overrideLastGuessAsCorrect() {
+        var wasRoundResult = false
+        synchronized(lock) {
+            val s = _state.value
+            val override = s.lastOverridableGuess ?: return
+            val refundAndAward = (-override.penaltyApplied) + (override.unrevealedUniqueCount * 200)
+            val updatedPlayers = s.players.map { p ->
+                if (p.playerId == override.playerId) {
+                    p.copy(
+                        score = p.score + refundAndAward,
+                        defusals = p.defusals + 1,
+                        explosions = (p.explosions - 1).coerceAtLeast(0)
+                    )
+                } else p
+            }
+            wasRoundResult = (s.phase == GamePhase.ROUND_RESULT)
+            _state.value = s.copy(
+                players = updatedPlayers,
+                lastOverridableGuess = null,
+                isPaused = false
+            )
+        }
+
+        soundEngine.playDefusalChime()
+        if (wasRoundResult) {
+            // We paused while viewing the wrong-guess explosion screen -> advance cleanly to next round
+            startNextRound()
+        } else {
+            // We paused during the interrupted round -> restart that round with a fresh phrase!
+            restartCurrentRound()
+        }
+    }
+
+    fun restartCurrentRound() {
+        roundJob?.cancel()
+        buzzJob?.cancel()
+        transitionJob?.cancel()
+        soundEngine.unmute()
+
+        synchronized(lock) {
+            val s = _state.value
+            if (s.phase == GamePhase.LOBBY || s.phase == GamePhase.PODIUM) return
+
+            val used = matchPhrases.take(s.currentRound).map { it.phrase }.toSet()
+            val freshEntry = phraseBank.drawRandomSet(25).firstOrNull { it.phrase !in used }
+                ?: phraseBank.drawRandomSet(1).first()
+
+            val uniqueLetters = freshEntry.phrase
+                .filter { it in 'A'..'Z' }
+                .toSet()
+                .shuffled()
+                .toMutableList()
+            remainingUniqueLetters = uniqueLetters
+
+            val totalSec = uniqueLetters.size * 5
+            _state.value = s.copy(
+                phase = GamePhase.ACTIVE_ROUND,
+                isPaused = false,
+                currentPhrase = freshEntry.phrase,
+                currentCategory = freshEntry.category,
+                revealedLetters = emptySet(),
+                lastRevealedLetter = null,
+                unrevealedUniqueCount = uniqueLetters.size,
+                secondsUntilNextReveal = 5,
+                totalSecondsRemaining = totalSec,
+                isFinalCountdown = uniqueLetters.size <= 2,
+                buzzedPlayer = null,
+                roundResult = null
+            )
+        }
+
+        broadcastStateSync()
+        launchRoundLoop()
     }
 
     fun returnToLobby() {
@@ -149,6 +287,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             }
             _state.value = s.copy(
                 phase = GamePhase.LOBBY,
+                isPaused = false,
                 players = connectedPlayers,
                 currentRound = 0,
                 currentPhrase = "",
@@ -158,7 +297,8 @@ class GameController(private val appContext: Context) : GameServerListener {
                 unrevealedUniqueCount = 0,
                 isFinalCountdown = false,
                 buzzedPlayer = null,
-                roundResult = null
+                roundResult = null,
+                lastOverridableGuess = null
             )
         }
         broadcastStateSync()
@@ -471,7 +611,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         val buzzedPlayer: PlayerState
         synchronized(lock) {
             val s = _state.value
-            if (s.phase != GamePhase.ACTIVE_ROUND) return
+            if (s.phase != GamePhase.ACTIVE_ROUND || s.isPaused) return
             val player = s.players.firstOrNull { it.playerId == clientId && it.connected } ?: return
             buzzedPlayer = player
 
@@ -503,18 +643,18 @@ class GameController(private val appContext: Context) : GameServerListener {
         launchBuzzWindow(buzzedPlayer)
     }
 
-    private fun launchBuzzWindow(player: PlayerState) {
+    private fun launchBuzzWindow(player: PlayerState, durationMs: Long = 10000L) {
         buzzJob?.cancel()
         buzzJob = scope.launch {
-            val totalMs = 10000L
+            val totalMs = durationMs.coerceAtLeast(500L)
             val stepMs = 50L
             var elapsed = 0L
-            var lastSecondNotified = 10
+            var lastSecondNotified = ((totalMs + 999L) / 1000L).toInt()
 
-            // Initial vibrate tick at start of 10s window
+            // Initial vibrate tick at start of window
             sendToClient(
                 player.playerId,
-                JSONObject().put("type", "BUZZ_TICK").put("secondsLeft", 10)
+                JSONObject().put("type", "BUZZ_TICK").put("secondsLeft", lastSecondNotified)
             )
 
             while (elapsed < totalMs) {
@@ -523,7 +663,7 @@ class GameController(private val appContext: Context) : GameServerListener {
                 val remaining = (totalMs - elapsed).coerceAtLeast(0L)
 
                 synchronized(lock) {
-                    if (_state.value.phase != GamePhase.BUZZ_LOCK) return@launch
+                    if (_state.value.phase != GamePhase.BUZZ_LOCK || _state.value.isPaused) return@launch
                     _state.value = _state.value.copy(buzzRemainingMs = remaining)
                 }
 
@@ -537,7 +677,7 @@ class GameController(private val appContext: Context) : GameServerListener {
                 }
             }
 
-            // 6-second timeout -> EXPLODE!
+            // Timeout -> EXPLODE!
             triggerExplosion(
                 outcome = RoundOutcome.EXPLODED_TIMEOUT,
                 actingPlayer = player,
@@ -553,7 +693,7 @@ class GameController(private val appContext: Context) : GameServerListener {
 
         synchronized(lock) {
             val s = _state.value
-            if (s.phase != GamePhase.BUZZ_LOCK) return
+            if (s.phase != GamePhase.BUZZ_LOCK || s.isPaused) return
             val active = s.buzzedPlayer ?: return
             if (active.playerId != clientId) return
 
@@ -595,6 +735,7 @@ class GameController(private val appContext: Context) : GameServerListener {
                 players = updatedPlayers,
                 revealedLetters = phrase.filter { it in 'A'..'Z' }.toSet(),
                 isFinalCountdown = false,
+                lastOverridableGuess = null,
                 roundResult = RoundResult(
                     outcome = RoundOutcome.DEFUSED,
                     phrase = phrase,
@@ -644,12 +785,25 @@ class GameController(private val appContext: Context) : GameServerListener {
                 updatedPlayers.firstOrNull { it.playerId == ap.playerId }
             }
 
+            val overridable = if (updatedActing != null && penalty < 0) {
+                OverridableGuess(
+                    playerId = updatedActing.playerId,
+                    engineerName = updatedActing.engineer.displayName,
+                    phrase = phrase,
+                    unrevealedUniqueCount = s.unrevealedUniqueCount,
+                    penaltyApplied = penalty
+                )
+            } else {
+                null
+            }
+
             _state.value = s.copy(
                 phase = GamePhase.ROUND_RESULT,
                 players = updatedPlayers,
                 revealedLetters = phrase.filter { it in 'A'..'Z' }.toSet(),
                 isFinalCountdown = false,
                 explosionTriggerCount = s.explosionTriggerCount + 1,
+                lastOverridableGuess = overridable,
                 roundResult = RoundResult(
                     outcome = outcome,
                     phrase = phrase,
@@ -735,6 +889,7 @@ class GameController(private val appContext: Context) : GameServerListener {
         val json = JSONObject()
             .put("type", "STATE_SYNC")
             .put("phase", s.phase.name)
+            .put("isPaused", s.isPaused)
             .put("totalRounds", s.totalRounds)
             .put("currentRound", s.currentRound)
             .put("category", s.currentCategory)
