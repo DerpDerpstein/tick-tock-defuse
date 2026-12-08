@@ -150,7 +150,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             val resetPlayers = activePlayers.map {
                 it.copy(score = 0, defusals = 0, explosions = 0)
             }
-            matchPhrases = phraseBank.drawRandomSet(s.totalRounds + 15)
+            matchPhrases = phraseBank.drawRandomSet(s.totalRounds)
             _state.value = s.copy(
                 isPaused = false,
                 players = resetPlayers,
@@ -269,8 +269,7 @@ class GameController(private val appContext: Context) : GameServerListener {
             if (s.phase == GamePhase.LOBBY || s.phase == GamePhase.PODIUM) return
 
             val used = matchPhrases.take(s.currentRound).map { it.phrase }.toSet()
-            val freshEntry = phraseBank.drawRandomSet(25).firstOrNull { it.phrase !in used }
-                ?: phraseBank.drawRandomSet(1).first()
+            val freshEntry = phraseBank.drawOne(exclude = used)
 
             val uniqueLetters = freshEntry.phrase
                 .filter { it in 'A'..'Z' }
@@ -797,8 +796,10 @@ class GameController(private val appContext: Context) : GameServerListener {
         actingPlayer: PlayerState?,
         submittedGuess: String?
     ) {
+        val minScore = -400
         val penalty = if (actingPlayer != null) -600 else -200
         val phrase: String
+        var appliedDelta = penalty
 
         synchronized(lock) {
             val s = _state.value
@@ -806,13 +807,15 @@ class GameController(private val appContext: Context) : GameServerListener {
             val updatedPlayers = if (actingPlayer != null) {
                 s.players.map {
                     if (it.playerId == actingPlayer.playerId) {
-                        it.copy(score = it.score + penalty, explosions = it.explosions + 1)
+                        val clamped = (it.score + penalty).coerceAtLeast(minScore)
+                        appliedDelta = clamped - it.score
+                        it.copy(score = clamped, explosions = it.explosions + 1)
                     } else it
                 }
             } else {
-                // Auto-detonate: every player loses 200 points
+                // Auto-detonate: every player loses 200 points (floored at -400)
                 s.players.map {
-                    it.copy(score = it.score + penalty)
+                    it.copy(score = (it.score + penalty).coerceAtLeast(minScore))
                 }
             }
             val updatedActing = actingPlayer?.let { ap ->
@@ -825,7 +828,7 @@ class GameController(private val appContext: Context) : GameServerListener {
                     engineerName = updatedActing.engineer.displayName,
                     phrase = phrase,
                     unrevealedUniqueCount = s.unrevealedUniqueCount,
-                    penaltyApplied = penalty
+                    penaltyApplied = appliedDelta
                 )
             } else {
                 null
@@ -844,7 +847,7 @@ class GameController(private val appContext: Context) : GameServerListener {
                     category = s.currentCategory,
                     actingPlayer = updatedActing,
                     submittedGuess = submittedGuess,
-                    pointsDelta = penalty,
+                    pointsDelta = appliedDelta,
                     unrevealedUniqueCount = s.unrevealedUniqueCount
                 )
             )
@@ -857,7 +860,7 @@ class GameController(private val appContext: Context) : GameServerListener {
                 .put("phrase", phrase)
                 .put("outcome", outcome.name)
                 .put("engineerName", actingPlayer?.engineer?.displayName ?: "")
-                .put("pointsDelta", penalty)
+                .put("pointsDelta", appliedDelta)
         )
         broadcastStateSync()
         scheduleNextRoundTransition()

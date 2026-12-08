@@ -170,11 +170,6 @@ fun ActiveRoundScreen(state: GameState) {
                         fontFamily = FontFamily.Monospace,
                         letterSpacing = 1.5.sp
                     )
-                    Text(
-                        text = "Last unique letter NEVER reveals • Buzz in on your phone to solve!",
-                        color = TacticalColors.TextMuted,
-                        fontSize = 14.sp
-                    )
                 }
             }
 
