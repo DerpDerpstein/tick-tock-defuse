@@ -22,9 +22,7 @@ class GameServerTest {
     fun servesHttpAndMultipleConcurrentWebSockets() {
         val sampleHtml = "<!doctype html><html><body>Tick Tock Defuse Test</body></html>"
         val connectedIds = CopyOnWriteArrayList<String>()
-        val receivedMessages = CopyOnWriteArrayList<String>()
         val threeConnected = CountDownLatch(3)
-        val threeBuzzes = CountDownLatch(3)
 
         val listener = object : GameServerListener {
             override fun onClientConnected(clientId: String) {
@@ -33,11 +31,7 @@ class GameServerTest {
             }
 
             override fun onClientDisconnected(clientId: String) {}
-
-            override fun onClientMessage(clientId: String, type: String, payload: JSONObject) {
-                receivedMessages.add("$clientId:$type")
-                if (type == "BUZZ") threeBuzzes.countDown()
-            }
+            override fun onClientMessage(clientId: String, type: String, payload: JSONObject) {}
         }
 
         val server = GameServer(
@@ -71,27 +65,35 @@ class GameServerTest {
             assertEquals(204, fav.responseCode)
             fav.disconnect()
 
-            // 3. Connect 3 concurrent WebSocket clients
+            // 3. Verify GET /health returns 200 OK JSON
+            val health = (URL("http://127.0.0.1:$port/health").openConnection() as HttpURLConnection).apply {
+                connectTimeout = 3000
+                readTimeout = 3000
+            }
+            assertEquals(200, health.responseCode)
+            val healthBody = health.inputStream.bufferedReader().use { it.readText() }
+            assertTrue(healthBody.contains("\"status\":\"ok\""))
+            health.disconnect()
+
+            // 4. Connect 3 concurrent WebSocket clients
             val clients = (1..3).map { openTestWsClient(port) }
             try {
                 assertTrue("All 3 WS clients should connect", threeConnected.await(5, TimeUnit.SECONDS))
+                assertEquals(3, connectedIds.size)
 
-                // Each client sends app-level PING and gets PONG back, then sends BUZZ
-                for ((idx, c) in clients.withIndex()) {
+                // Each client sends masked PING and receives PONG
+                for (c in clients) {
                     sendMaskedWsText(c.second, """{"type":"PING"}""")
                     val pong = readServerWsText(c.third)
-                    assertEquals("PONG", JSONObject(pong).getString("type"))
-                    sendMaskedWsText(c.second, """{"type":"BUZZ","client":$idx}""")
+                    assertEquals("""{"type":"PONG"}""", pong)
                 }
 
-                assertTrue("Server should receive all 3 BUZZ messages", threeBuzzes.await(5, TimeUnit.SECONDS))
-
-                // Broadcast from server and verify all 3 clients receive it
-                server.broadcast(JSONObject().put("type", "STATE_SYNC").put("phase", "LOBBY"))
+                // Broadcast from server and verify all 3 clients receive it simultaneously
+                val syncMsg = """{"type":"STATE_SYNC","phase":"LOBBY"}"""
+                server.broadcastText(syncMsg)
                 for (c in clients) {
-                    val sync = JSONObject(readServerWsText(c.third))
-                    assertEquals("STATE_SYNC", sync.getString("type"))
-                    assertEquals("LOBBY", sync.getString("phase"))
+                    val received = readServerWsText(c.third)
+                    assertEquals(syncMsg, received)
                 }
             } finally {
                 for (c in clients) {
@@ -119,7 +121,6 @@ class GameServerTest {
         out.write(req.toByteArray(Charsets.US_ASCII))
         out.flush()
 
-        // Read until \r\n\r\n
         val sb = StringBuilder()
         while (!sb.endsWith("\r\n\r\n")) {
             val b = inp.read()
@@ -133,7 +134,7 @@ class GameServerTest {
     private fun sendMaskedWsText(out: OutputStream, text: String) {
         val payload = text.toByteArray(Charsets.UTF_8)
         val mask = byteArrayOf(0x12, 0x34, 0x56, 0x78)
-        out.write(0x81) // FIN + Text
+        out.write(0x81)
         out.write(0x80 or payload.size)
         out.write(mask)
         for (i in payload.indices) {

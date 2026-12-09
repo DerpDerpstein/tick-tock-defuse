@@ -192,7 +192,11 @@ class GameServer(
     }
 
     fun broadcast(message: JSONObject) {
-        val bytes = message.toString().toByteArray(Charsets.UTF_8)
+        broadcastText(message.toString())
+    }
+
+    fun broadcastText(text: String) {
+        val bytes = text.toByteArray(Charsets.UTF_8)
         val frame = WsFrameOut(OPCODE_TEXT, bytes)
         for (ch in connections.values) {
             ch.trySend(frame)
@@ -461,6 +465,13 @@ class GameServer(
     }
 
     private fun dispatchWsText(clientId: String, outgoing: Channel<WsFrameOut>, text: String) {
+        if (text.contains("\"PING\"")) {
+            val compact = text.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "")
+            if (compact == """{"type":"PING"}""") {
+                outgoing.trySend(WsFrameOut(OPCODE_TEXT, PONG_JSON_BYTES))
+                return
+            }
+        }
         try {
             val json = JSONObject(text)
             val type = json.optString("type", "")
