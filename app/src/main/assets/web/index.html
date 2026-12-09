@@ -751,12 +751,26 @@
     } catch (e) {}
   }
 
-  // --- Resilient WebSocket Connection (handles phone screen sleep!) ---
+  // --- Resilient WebSocket Connection (handles phone screen sleep & mobile stalls!) ---
   let reconnectTimer = null;
+  let connectTimeoutTimer = null;
   let pongTimer = null;
+  let reconnectAttempts = 0;
+
+  const connBadgeEl = document.getElementById("connBadge");
+  if (connBadgeEl) {
+    connBadgeEl.style.cursor = "pointer";
+    connBadgeEl.addEventListener("click", () => {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        reconnectAttempts = 0;
+        forceReconnect();
+      }
+    });
+  }
 
   function connect() {
     clearTimeout(reconnectTimer);
+    clearTimeout(connectTimeoutTimer);
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
       return;
     }
@@ -765,8 +779,18 @@
     const sock = new WebSocket(url);
     ws = sock;
 
+    // Abort stuck mobile CONNECTING sockets after 3.5s instead of waiting 60s
+    connectTimeoutTimer = setTimeout(() => {
+      if (ws === sock && sock.readyState === WebSocket.CONNECTING) {
+        try { sock.close(); } catch (e) {}
+        forceReconnect();
+      }
+    }, 3500);
+
     sock.onopen = () => {
       if (ws !== sock) return;
+      clearTimeout(connectTimeoutTimer);
+      reconnectAttempts = 0;
       const badge = document.getElementById("connBadge");
       badge.textContent = "CONNECTED";
       badge.classList.remove("offline");
@@ -777,12 +801,15 @@
 
     sock.onclose = () => {
       if (ws !== sock) return;
+      clearTimeout(connectTimeoutTimer);
       ws = null;
+      reconnectAttempts++;
       const badge = document.getElementById("connBadge");
-      badge.textContent = "RECONNECTING...";
+      badge.textContent = reconnectAttempts > 2 ? "RETRYING (TAP)..." : "RECONNECTING...";
       badge.classList.add("offline");
       clearTimeout(reconnectTimer);
-      reconnectTimer = setTimeout(connect, 900);
+      const backoffMs = Math.min(2000, 500 + reconnectAttempts * 250);
+      reconnectTimer = setTimeout(connect, backoffMs);
     };
 
     sock.onerror = () => {
@@ -802,6 +829,8 @@
 
   function forceReconnect() {
     clearTimeout(pongTimer);
+    clearTimeout(connectTimeoutTimer);
+    clearTimeout(reconnectTimer);
     if (ws) {
       const old = ws;
       ws = null;
@@ -812,7 +841,15 @@
 
   function verifyAliveOrReconnect() {
     requestWakeLock();
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
+    if (!ws) {
+      forceReconnect();
+      return;
+    }
+    if (ws.readyState === WebSocket.CONNECTING) {
+      // Let connectTimeoutTimer govern an in-flight handshake
+      return;
+    }
+    if (ws.readyState !== WebSocket.OPEN) {
       forceReconnect();
       return;
     }

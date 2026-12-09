@@ -2,6 +2,7 @@ package com.ticktockpasscode.game
 
 import android.content.Context
 import android.net.wifi.WifiManager
+import android.os.PowerManager
 import com.ticktockpasscode.audio.SoundEngine
 import com.ticktockpasscode.model.Engineer
 import com.ticktockpasscode.model.FuzzyMatcher
@@ -25,18 +26,23 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 
 class GameController(private val appContext: Context) : GameServerListener {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val phraseBank = PhraseBank.loadFromAssets(appContext)
     private val soundEngine = SoundEngine(appContext)
-    private val httpServer = GameServer(appContext, port = 8080, useHttps = false, listener = this)
-    private val httpsServer = GameServer(appContext, port = 8444, useHttps = true, listener = this)
+    private val gameServer = GameServer(appContext, httpPort = 8080, httpsPort = 8444, listener = this)
     private var wifiLock: WifiManager.WifiLock? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var keepaliveJob: Job? = null
 
     private val _state = MutableStateFlow(GameState())
     val state: StateFlow<GameState> = _state.asStateFlow()
@@ -51,69 +57,147 @@ class GameController(private val appContext: Context) : GameServerListener {
     private var transitionJob: Job? = null
 
     private fun broadcastAll(message: JSONObject) {
-        httpServer.broadcast(message)
-        httpsServer.broadcast(message)
+        gameServer.broadcast(message)
     }
 
     private fun sendToClient(clientId: String, message: JSONObject) {
-        httpServer.sendTo(clientId, message)
-        httpsServer.sendTo(clientId, message)
+        gameServer.sendTo(clientId, message)
     }
 
-    fun start() {
-        // Keep Chromecast Wi-Fi radio out of power-save mode so inbound phone connections never abort
+    private fun acquirePowerAndWifiLocks() {
         try {
-            val wm = appContext.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-            wifiLock = wm?.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "TickTockDefuse:LanServer")?.apply {
-                setReferenceCounted(false)
-                acquire()
+            if (wifiLock == null) {
+                val wm = appContext.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                wifiLock = wm?.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "TickTockDefuse:LanServer")?.apply {
+                    setReferenceCounted(false)
+                }
+            }
+            if (wifiLock?.isHeld == false) {
+                wifiLock?.acquire()
             }
         } catch (_: Throwable) {
         }
+        try {
+            if (wakeLock == null) {
+                val pm = appContext.applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "TickTockDefuse:ServerWake")?.apply {
+                    setReferenceCounted(false)
+                }
+            }
+            if (wakeLock?.isHeld == false) {
+                wakeLock?.acquire(4 * 60 * 60 * 1000L) // 4h max safety timeout
+            }
+        } catch (_: Throwable) {
+        }
+    }
 
-        val ip = NetworkUtils.getLocalIpv4Address()
+    private fun releasePowerAndWifiLocks() {
+        try {
+            wifiLock?.let { if (it.isHeld) it.release() }
+        } catch (_: Throwable) {
+        }
+        try {
+            wakeLock?.let { if (it.isHeld) it.release() }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun refreshLocalUrl() {
+        val ip = NetworkUtils.getLocalIpv4Address(appContext)
         val url = "http://$ip:8080"
         synchronized(lock) {
-            _state.value = _state.value.copy(serverUrl = url)
+            if (_state.value.serverUrl != url) {
+                _state.value = _state.value.copy(serverUrl = url)
+            }
         }
-        try {
-            httpServer.startServer()
-        } catch (_: Throwable) {
+    }
+
+    /**
+     * Sends a 1-byte UDP keepalive to the router gateway every 2 seconds while foregrounded
+     * so Chromecast's Wi-Fi chipset never enters 802.11 power-save sleep and drops inbound
+     * TCP SYNs from phones, while also keeping the Lobby IP refreshed and server healthy.
+     */
+    private fun startNetworkKeepalive() {
+        keepaliveJob?.cancel()
+        keepaliveJob = scope.launch(Dispatchers.IO) {
+            val payload = byteArrayOf(0x54)
+            var tickCount = 0
+            DatagramSocket().use { udp ->
+                while (isActive) {
+                    try {
+                        val gw = NetworkUtils.getGatewayIpv4Address(appContext)
+                        if (!gw.isNullOrBlank()) {
+                            val addr = InetAddress.getByName(gw)
+                            udp.send(DatagramPacket(payload, payload.size, addr, 9))
+                        }
+                    } catch (_: Throwable) {
+                    }
+
+                    tickCount++
+                    if (tickCount % 2 == 0) {
+                        refreshLocalUrl()
+                        if (!gameServer.isRunning) {
+                            try {
+                                gameServer.startServer()
+                            } catch (_: Throwable) {
+                            }
+                        }
+                    }
+                    delay(2000L)
+                }
+            }
         }
-        try {
-            httpsServer.startServer()
-        } catch (_: Throwable) {
+    }
+
+    fun start() {
+        acquirePowerAndWifiLocks()
+        refreshLocalUrl()
+        scope.launch(Dispatchers.IO) {
+            try {
+                gameServer.startServer()
+            } catch (_: Throwable) {
+            }
+            refreshLocalUrl()
         }
+        startNetworkKeepalive()
         scope.launch {
             soundEngine.playLobbyMusic()
         }
     }
 
     fun stop() {
+        keepaliveJob?.cancel()
         roundJob?.cancel()
         buzzJob?.cancel()
         transitionJob?.cancel()
         soundEngine.release()
+        releasePowerAndWifiLocks()
         try {
-            wifiLock?.let { if (it.isHeld) it.release() }
-        } catch (_: Throwable) {
-        }
-        try {
-            httpServer.stopServer()
-        } catch (_: Throwable) {
-        }
-        try {
-            httpsServer.stopServer()
+            gameServer.stopServer()
         } catch (_: Throwable) {
         }
         scope.cancel()
     }
 
     fun onAppBackgrounded() {
+        keepaliveJob?.cancel()
+        releasePowerAndWifiLocks()
         soundEngine.muteAll()
     }
 
     fun onAppForegrounded() {
+        acquirePowerAndWifiLocks()
+        refreshLocalUrl()
+        scope.launch(Dispatchers.IO) {
+            if (!gameServer.isRunning) {
+                try {
+                    gameServer.startServer()
+                } catch (_: Throwable) {
+                }
+            }
+        }
+        startNetworkKeepalive()
+
         val phase = synchronized(lock) { _state.value.phase }
         val paused = synchronized(lock) { _state.value.isPaused }
         if (paused) return
