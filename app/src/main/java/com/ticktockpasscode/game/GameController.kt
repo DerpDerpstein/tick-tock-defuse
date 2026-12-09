@@ -17,6 +17,7 @@ import com.ticktockpasscode.model.RoundResult
 import com.ticktockpasscode.server.GameServer
 import com.ticktockpasscode.server.GameServerListener
 import com.ticktockpasscode.server.NetworkUtils
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,7 +37,9 @@ import java.net.InetAddress
 
 class GameController(private val appContext: Context) : GameServerListener {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> }
+    )
     private val phraseBank = PhraseBank.loadFromAssets(appContext)
     private val soundEngine = SoundEngine(appContext)
     private val gameServer = GameServer(appContext, httpPort = 8080, httpsPort = 8444, listener = this)
@@ -122,29 +125,32 @@ class GameController(private val appContext: Context) : GameServerListener {
         keepaliveJob = scope.launch(Dispatchers.IO) {
             val payload = byteArrayOf(0x54)
             var tickCount = 0
-            DatagramSocket().use { udp ->
-                while (isActive) {
-                    try {
-                        val gw = NetworkUtils.getGatewayIpv4Address(appContext)
-                        if (!gw.isNullOrBlank()) {
-                            val addr = InetAddress.getByName(gw)
-                            udp.send(DatagramPacket(payload, payload.size, addr, 9))
+            try {
+                DatagramSocket().use { udp ->
+                    while (isActive) {
+                        try {
+                            val gw = NetworkUtils.getGatewayIpv4Address(appContext)
+                            if (!gw.isNullOrBlank()) {
+                                val addr = InetAddress.getByName(gw)
+                                udp.send(DatagramPacket(payload, payload.size, addr, 9))
+                            }
+                        } catch (_: Throwable) {
                         }
-                    } catch (_: Throwable) {
-                    }
 
-                    tickCount++
-                    if (tickCount % 2 == 0) {
-                        refreshLocalUrl()
-                        if (!gameServer.isRunning) {
-                            try {
-                                gameServer.startServer()
-                            } catch (_: Throwable) {
+                        tickCount++
+                        if (tickCount % 2 == 0) {
+                            refreshLocalUrl()
+                            if (!gameServer.isRunning) {
+                                try {
+                                    gameServer.startServer()
+                                } catch (_: Throwable) {
+                                }
                             }
                         }
+                        delay(2000L)
                     }
-                    delay(2000L)
                 }
+            } catch (_: Throwable) {
             }
         }
     }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.ticktockpasscode"
         minSdk = 31
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.12.0"
+        versionCode = 17
+        versionName = "1.12.1"
     }
 
     signingConfigs {
@@ -92,15 +92,10 @@ dependencies {
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    // Embedded Async HTTP + WebSocket Server (Ktor CIO)
-    implementation("io.ktor:ktor-server-core:2.3.12")
-    implementation("io.ktor:ktor-server-cio:2.3.12")
-    implementation("io.ktor:ktor-server-websockets:2.3.12")
-    implementation("org.slf4j:slf4j-nop:1.7.36")
-
     // Lightweight QR Code generator
     implementation("com.google.zxing:core:3.5.3")
 
     // Unit testing
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
